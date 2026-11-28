@@ -135,6 +135,37 @@
   .kt-off { font-size: 1rem; color: #555; line-height: 1.7; }
   .kt-off .kt-reason-sm { font-size: 0.8rem; color: #999; }
 
+  /* 部員名簿(v1.4) */
+  .rs-filter { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+  .rs-chip { background: #fff; border: 1px solid #ccc; color: #777; border-radius: 20px; padding: 0.4rem 1.1rem; font-size: 0.9rem; font-family: inherit; cursor: pointer; font-weight: 600; }
+  .rs-chip:hover { border-color: var(--crimson); color: var(--crimson-dark); }
+  .rs-chip.active { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+  .rs-count { font-size: 0.85rem; color: #777; margin: 0 0 0.7rem; }
+  .rs-row { background: #fff; border: 1px solid #eee; border-radius: 6px; padding: 0.55rem 0.65rem; margin-bottom: 0.45rem; }
+  .rs-row.ob { background: #f7f7f7; }
+  .rs-head { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+  .rs-head .rs-name { flex: 1 1 130px; min-width: 110px; }
+  .rs-head .rs-guardian { flex: 1 1 110px; min-width: 100px; }
+  .rs-head select.rs-grade { flex: 0 0 5rem; padding: 0.5rem 0.25rem; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; font-size: 0.95rem; }
+  .rs-more { background: none; border: none; color: var(--crimson-dark); font-family: inherit; font-size: 0.82rem; cursor: pointer; text-decoration: underline; padding: 0.35rem 0.2rem; white-space: nowrap; }
+  .rs-badge { font-size: 0.72rem; border-radius: 3px; padding: 0.15rem 0.45rem; background: #e8eef5; color: #41618a; white-space: nowrap; }
+  .rs-detail { display: none; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed #e4e4e4; }
+  .rs-detail.open { display: block; }
+  .rs-detail .row { margin-bottom: 0.45rem; }
+  .rs-detail label { font-size: 0.78rem; margin-bottom: 0.15rem; }
+  .rs-detail select { width: 100%; padding: 0.55rem; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; font-size: 1rem; }
+  .rs-acts { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; margin-top: 0.6rem; }
+  .rs-acts button { font-size: 0.82rem; padding: 0.4rem 0.8rem; border-radius: 4px; border: none; font-family: inherit; cursor: pointer; background: #e2e2e2; color: #555; }
+  .rs-acts button:hover { background: #d2d2d2; }
+  .rs-acts button.danger { background: #fbeaea; color: #b00020; }
+  .rs-acts button.danger:hover { background: #f6dcdc; }
+  .rs-send { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; margin-top: 0.2rem; }
+  .rs-send button { background: #b0763f; color: #fff; border: none; border-radius: 4px; padding: 0.6rem 0.65rem; font-size: 0.86rem; font-family: inherit; cursor: pointer; text-align: left; line-height: 1.4; }
+  .rs-send button:hover { background: #956133; }
+  .rs-danger-btn { background: #fbeaea; color: #b00020; border: 1px solid #f0cfcf; border-radius: 4px; padding: 0.5rem 1.1rem; font-family: inherit; font-size: 0.9rem; cursor: pointer; }
+  .rs-danger-btn:hover { background: #f6dcdc; }
+  @media (max-width: 600px) { .rs-send { grid-template-columns: 1fr; } }
+
   @media (max-width: 600px) {
     body { margin: 1rem auto; }
     h1 { font-size: 1.3rem; }
@@ -159,6 +190,7 @@
     <button type="button" class="tab" data-tab="event">🏫 自校試合(設営)</button>
     <button type="button" class="tab" data-tab="depo">💰 月謝・集金</button>
     <button type="button" class="tab" data-tab="kotei">📅 固定休</button>
+    <button type="button" class="tab" data-tab="roster">👥 部員名簿</button>
   </div>
 
   <!-- ============ 校外試合(配車)タブ ============ -->
@@ -574,6 +606,81 @@
       </div>
   </div>
 
+  <!-- ============ 部員名簿タブ(v1.4) ============ -->
+  <div class="tab-panel" id="tab-roster">
+      <div class="submode-desc">部員と保護者の名簿を、ここ1か所にまとめます。<strong>卒部した子は、消さずに「卒部」へ移すだけ。</strong>そうすると「今年の名簿」が、そのまま<strong>歴代の名簿</strong>になります。ほかの5つのタブへ、この名簿から名前を流し込めます。</div>
+
+      <div class="form">
+        <div class="form-block">
+          <label>チーム名(任意・LINEに貼る見出しに出ます)</label>
+          <input type="text" id="rsTeam" placeholder="例:○○ミニバスケットボールクラブ">
+        </div>
+
+        <div class="form-block">
+          <div class="rs-filter" id="rsFilter">
+            <button type="button" class="rs-chip active" data-f="active">現役</button>
+            <button type="button" class="rs-chip" data-f="ob">卒部</button>
+            <button type="button" class="rs-chip" data-f="all">全員</button>
+          </div>
+          <div class="rs-count" id="rsCount"></div>
+          <div id="rsList"></div>
+          <div class="kt-btns">
+            <button type="button" class="add-row" id="rsAdd">＋ 部員を追加</button>
+            <button type="button" class="add-row" id="rsNewYear" style="background:#5c8a4a;">🌸 新年度にする(学年を1つ上げる)</button>
+          </div>
+          <div class="note">学年は<strong>ボタンを押したときだけ</strong>上がります。日付で勝手に変わることはありません。6年生には卒部日(3月31日)が入り、「卒部」の一覧に移ります。<strong>記録は消えません。</strong></div>
+        </div>
+      </div>
+
+      <div class="form">
+        <div class="form-block">
+          <label>📋 LINEに貼る / 引き継ぐ</label>
+          <div class="kt-btns" style="margin-top:0;">
+            <button type="button" class="copy-btn" id="rsCopyActive">現役の一覧をコピー(LINE用・連絡先なし)</button>
+            <button type="button" class="copy-btn" id="rsCopyOb" style="background:#41618a;">卒部生の一覧をコピー</button>
+            <button type="button" class="copy-btn" id="rsCopyAll" style="background:#555;">引き継ぎ用の名簿をコピー(連絡先つき)</button>
+            <button type="button" class="add-row" id="rsImportToggle" style="background:#1f6fb2;">📥 LINEで届いた名簿を取り込む</button>
+            <span class="copy-status" id="rsStatus"></span>
+          </div>
+          <div class="note">グループLINEのノートに貼るのは「現役の一覧」です。<strong>連絡先は載せていません。</strong>「引き継ぎ用」には連絡先が入るので、代表の控えと、代替わりのときだけに使ってください。<strong>同じ一覧を「取り込む」に貼り付ければ、次の代表のスマホにもそのまま入ります。</strong></div>
+          <div id="rsImportBox" style="display:none; margin-top:0.7rem;">
+            <textarea id="rsImportText" rows="8" placeholder="LINEで届いた名簿を、そのまま貼り付けてください。&#10;(「現役の一覧」「卒部生の一覧」「引き継ぎ用の名簿」のどれでも取り込めます。&#10;　現役と卒部生を続けて貼れば、歴代ごとまとめて取り込めます)"></textarea>
+            <div class="kt-btns">
+              <button type="button" class="copy-btn" id="rsImportBtn" style="background:#1f6fb2;">取り込む</button>
+              <button type="button" class="add-row" id="rsImportCancel" style="background:#aaa;">やめる</button>
+            </div>
+            <div class="note">取り込むと、いま登録している名簿は、貼り付けた内容に置き換わります。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form">
+        <div class="form-block">
+          <label>↪️ この名簿をほかのタブに入れる(現役のみ)</label>
+          <div class="rs-send">
+            <button type="button" id="rsToCarKids">🚗 配車タブの<br>「参加する子」に入れる</button>
+            <button type="button" id="rsToCarDrivers">🚗 配車タブの<br>「車を出せる家」に入れる</button>
+            <button type="button" id="rsToDuty">📋 練習当番タブの<br>「保護者リスト」に入れる</button>
+            <button type="button" id="rsToEvent">🏫 自校試合タブの<br>「保護者リスト」に入れる</button>
+            <button type="button" id="rsToKotei">📅 固定休タブの<br>子どもに追加する</button>
+            <button type="button" id="rsToDepo">💰 月謝タブの<br>家庭リストに追加する</button>
+          </div>
+          <div class="kt-btns"><span class="copy-status" id="rsSendStatus"></span></div>
+          <div class="note">入れ替えになるものは、<strong>誰が何人入るかを出してから確認</strong>します。固定休と月謝は、いまの曜日の設定や取引の記録を壊さないよう<strong>追加だけ</strong>します。<br>「車を出せる家」は、各部員の「くわしく」に入れた<strong>車の席数</strong>から作ります(兄弟姉妹は1台にまとまります)。</div>
+        </div>
+      </div>
+
+      <div class="form">
+        <div class="form-block">
+          <label>⚠️ 名簿を全部消す</label>
+          <div class="kt-btns" style="margin-top:0;">
+            <button type="button" class="rs-danger-btn" id="rsClearAll">名簿を全部消す</button>
+          </div>
+          <div class="note">卒部生も含めて消えます。元に戻せないので2回確認します。<strong>先に「引き継ぎ用の名簿をコピー」</strong>でバックアップを取ってください。<br>子どもの名前と保護者の連絡先を含みます。データはこのブラウザ内(localStorage)にのみ保存され、どこにも送信されません。<strong>共用のパソコンでのご利用はおすすめしません。</strong></div>
+        </div>
+      </div>
+  </div>
+
   <footer>
     <span class="extra-mark">番外編</span>秘書ノート Hisho Notes ―
     <button type="button" class="link" id="openAbout">これ何?</button> /
@@ -689,13 +796,12 @@
       if (!drivers.length) { alert('車を出せる家を1台以上入力してください'); return; }
 
       const assigned = new Set();
+      // 姓が同じ子はその家の車へ。兄弟姉妹がいても、席があるかぎり全員同じ車に乗る(v1.4で修正)
       for (const d of drivers) {
         for (const k of kids) {
+          if (d.kids.length >= d.cap) break;
           if (assigned.has(k)) continue;
-          if (k.startsWith(d.name)) {
-            if (d.kids.length < d.cap) { d.kids.push(k); assigned.add(k); }
-            break;
-          }
+          if (k.startsWith(d.name)) { d.kids.push(k); assigned.add(k); }
         }
       }
       const uncovered = [];
@@ -1821,6 +1927,617 @@
       }
     }
 
+    /* ============================================================
+       部員名簿(v1.4)
+       名簿を1か所に。卒部した子は消さずに「卒部」へ移すだけ。
+       ============================================================ */
+    const RS_KEY = 'hishoSpoRoster';
+    const RS_SCHEMA = 1;
+    let rsSeq = 0;
+    const rsId = () => 'm' + Date.now().toString(36) + (rsSeq++).toString(36);
+    let rsFilter = 'active';
+    let rsUnknownLeft = 0;   // 取り込みで卒部日が分からなかった人数
+
+    const rsFlash = ktFlash;
+    const rsCopy = ktCopyPlain;
+
+    function rsNorm(m) {
+      m = m || {};
+      return {
+        id: m.id || rsId(),
+        name: (m.name || '').trim(),
+        grade: (m.grade === 0 || m.grade) ? String(m.grade) : '',
+        num: m.num || '',
+        joined: m.joined || '',
+        left: m.left || '',
+        guardian: (m.guardian || '').trim(),
+        rel: m.rel || '',
+        tel: m.tel || '',
+        seats: Number(m.seats) || 0,
+        memo: m.memo || '',
+      };
+    }
+    function rsBlank() { return rsNorm({}); }
+    function rsLoad() {
+      try {
+        const d = JSON.parse(localStorage.getItem(RS_KEY) || 'null');
+        if (!d || !Array.isArray(d.members)) return { v: RS_SCHEMA, team: '', members: [] };
+        return { v: d.v || RS_SCHEMA, team: d.team || '', members: d.members.map(rsNorm) };
+      } catch (e) { return { v: RS_SCHEMA, team: '', members: [] }; }
+    }
+    function rsSave(d) {
+      localStorage.setItem(RS_KEY, JSON.stringify({ v: RS_SCHEMA, team: d.team || '', members: d.members.map(rsNorm) }));
+    }
+    const rsIsActive = m => !m.left;
+    function rsHalf(s) { return String(s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); }
+    function rsYm(s) {
+      const m = /^(\d{4})-(\d{1,2})/.exec(s || '');
+      return m ? `${m[1]}年${Number(m[2])}月` : '';
+    }
+    function rsMonthEnd(y, mo) {
+      const d = new Date(y, mo, 0);   // mo月の末日
+      return `${y}-${String(mo).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function rsTodayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function rsTodayJa() {
+      const d = new Date();
+      return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+    }
+    // 新年度の卒部日。1〜6月に押したら今年の3/31、7〜12月なら翌年の3/31
+    function rsMarchEnd() {
+      const t = new Date();
+      return `${t.getMonth() <= 5 ? t.getFullYear() : t.getFullYear() + 1}-03-31`;
+    }
+    // 配車・月謝で使う「姓」。保護者名と子の名前の共通の先頭を姓とみなす
+    function rsSurname(m) {
+      const g = (m.guardian || '').trim();
+      const k = (m.name || '').trim();
+      if (!g) return k.slice(0, 2);
+      let i = 0;
+      while (i < g.length && i < k.length && g[i] === k[i]) i++;
+      return i >= 1 ? g.slice(0, i) : g;
+    }
+    function rsSorted(list, mode) {
+      const a = list.slice();
+      if (mode === 'ob') {
+        a.sort((x, y) => String(y.left).localeCompare(String(x.left)) || x.name.localeCompare(y.name, 'ja'));
+      } else {
+        a.sort((x, y) => (Number(y.grade) || 0) - (Number(x.grade) || 0) || x.name.localeCompare(y.name, 'ja'));
+      }
+      return a;
+    }
+    function rsGradeSummary(act) {
+      const by = {};
+      act.forEach(m => { const g = Number(m.grade) || 0; by[g] = (by[g] || 0) + 1; });
+      return [6,5,4,3,2,1].filter(g => by[g]).map(g => `${g}年${by[g]}人`).join('・');
+    }
+    function rsActiveMembers() { return rsSorted(rsLoad().members.filter(rsIsActive), 'active'); }
+
+    /* ---- 画面 ---- */
+    function rsCountOnly() {
+      const d = rsLoad();
+      const act = d.members.filter(rsIsActive);
+      const ob = d.members.length - act.length;
+      const g = rsGradeSummary(act);
+      $('rsCount').textContent = `現役 ${act.length}人${g ? '(' + g + ')' : ''} ／ 卒部 ${ob}人`;
+    }
+    function rsRowHtml(m) {
+      const ob = !rsIsActive(m);
+      const grades = [1,2,3,4,5,6].map(g => `<option value="${g}" ${String(m.grade) === String(g) ? 'selected' : ''}>${g}年</option>`).join('');
+      const rels = ['', '母', '父', '祖父母', 'その他'].map(r => `<option value="${r}" ${m.rel === r ? 'selected' : ''}>${r || '—'}</option>`).join('');
+      return `
+      <div class="rs-row${ob ? ' ob' : ''}" data-id="${m.id}">
+        <div class="rs-head">
+          <input type="text" class="rs-name" data-k="name" value="${esc(m.name)}" placeholder="名前(例:田中太郎)" aria-label="部員の名前">
+          <select class="rs-grade" data-k="grade" aria-label="学年"><option value="">学年</option>${grades}</select>
+          <input type="text" class="rs-guardian" data-k="guardian" value="${esc(m.guardian)}" placeholder="保護者" aria-label="保護者の名前">
+          ${ob ? `<span class="rs-badge">卒部 ${esc(rsYm(m.left) || m.left)}</span>` : ''}
+          <button type="button" class="rs-more">くわしく</button>
+        </div>
+        <div class="rs-detail">
+          <div class="row">
+            <div><label>入部日</label><input type="date" data-k="joined" value="${esc(m.joined)}"></div>
+            <div><label>卒部日(空にすると現役)</label><input type="date" data-k="left" value="${esc(m.left)}"></div>
+          </div>
+          <div class="row">
+            <div><label>背番号</label><input type="text" data-k="num" value="${esc(m.num)}" placeholder="任意"></div>
+            <div><label>続柄</label><select data-k="rel">${rels}</select></div>
+            <div><label>車の席数</label><input type="number" data-k="seats" min="0" max="10" value="${m.seats}"></div>
+          </div>
+          <div class="row">
+            <div><label>連絡先(任意・LINE用の一覧には出しません)</label><input type="text" data-k="tel" value="${esc(m.tel)}" placeholder="例:090-0000-0000"></div>
+          </div>
+          <div class="row">
+            <div><label>メモ(任意)</label><input type="text" data-k="memo" value="${esc(m.memo)}" placeholder="例:下に弟 / アレルギーあり"></div>
+          </div>
+          <div class="rs-acts">
+            ${ob ? '<button type="button" class="rs-back">現役に戻す</button>' : '<button type="button" class="rs-grad">卒部にする</button>'}
+            <button type="button" class="rs-del danger">この部員を削除</button>
+          </div>
+        </div>
+      </div>`;
+    }
+    function rsRender() {
+      const d = rsLoad();
+      const act = d.members.filter(rsIsActive);
+      const ob = d.members.filter(m => !rsIsActive(m));
+      let show;
+      if (rsFilter === 'ob') show = rsSorted(ob, 'ob');
+      else if (rsFilter === 'all') show = rsSorted(act, 'active').concat(rsSorted(ob, 'ob'));
+      else show = rsSorted(act, 'active');
+
+      document.querySelectorAll('#rsFilter .rs-chip').forEach(c => c.classList.toggle('active', c.dataset.f === rsFilter));
+      rsCountOnly();
+
+      if (!show.length) {
+        $('rsList').innerHTML = `<div class="note">${
+          rsFilter === 'ob'
+            ? 'まだ卒部生の記録はありません。6年生が抜けるときは、名前を消さずに「卒部にする」を押してください。そこから歴代の名簿になります。'
+            : '「＋ 部員を追加」から登録してください。LINEで名簿が届いているなら「📥 取り込む」のほうが早いです。'
+        }</div>`;
+        return;
+      }
+      $('rsList').innerHTML = show.map(rsRowHtml).join('');
+    }
+
+    $('rsFilter').addEventListener('click', e => {
+      const c = e.target.closest('.rs-chip');
+      if (!c) return;
+      rsFilter = c.dataset.f;
+      rsRender();
+    });
+
+    function rsOnEdit(e) {
+      const row = e.target.closest('.rs-row');
+      if (!row) return;
+      const k = e.target.dataset.k;
+      if (!k) return;
+      const d = rsLoad();
+      const m = d.members.find(x => x.id === row.dataset.id);
+      if (!m) return;
+      m[k] = (k === 'seats') ? (parseInt(e.target.value, 10) || 0) : e.target.value;
+      rsSave(d);
+      if (k === 'left' && e.type === 'change') { rsRender(); return; }
+      rsCountOnly();
+    }
+    $('rsList').addEventListener('input', rsOnEdit);
+    $('rsList').addEventListener('change', rsOnEdit);
+
+    $('rsList').addEventListener('click', e => {
+      const row = e.target.closest('.rs-row');
+      if (!row) return;
+      const more = e.target.closest('.rs-more');
+      if (more) {
+        const det = row.querySelector('.rs-detail');
+        det.classList.toggle('open');
+        more.textContent = det.classList.contains('open') ? '閉じる' : 'くわしく';
+        return;
+      }
+      const d = rsLoad();
+      const m = d.members.find(x => x.id === row.dataset.id);
+      if (!m) return;
+      const nm = m.name || 'この部員';
+
+      if (e.target.closest('.rs-grad')) {
+        if (!confirm(`「${nm}」を卒部にします。\n\n名簿から消えるわけではありません。「卒部」の一覧に移るだけです。\nよろしいですか?`)) return;
+        m.left = rsTodayIso();
+        rsSave(d); rsRender();
+        rsFlash($('rsStatus'), `✓ 「${nm}」を卒部にしました`);
+        return;
+      }
+      if (e.target.closest('.rs-back')) {
+        m.left = '';
+        rsSave(d); rsRender();
+        rsFlash($('rsStatus'), `✓ 「${nm}」を現役に戻しました`);
+        return;
+      }
+      if (e.target.closest('.rs-del')) {
+        if (!confirm(`「${nm}」を名簿から完全に削除します。\n\n※ 卒部にするだけなら記録は残ります(「卒部にする」)。\n削除すると、この子が居たという記録ごと消えます。\n\n進みますか?`)) return;
+        if (!confirm(`もう一度確認します。\n\n「${nm}」を削除します。元に戻せません。`)) return;
+        d.members = d.members.filter(x => x.id !== m.id);
+        rsSave(d); rsRender();
+        rsFlash($('rsStatus'), `「${nm}」を削除しました`);
+      }
+    });
+
+    $('rsAdd').addEventListener('click', () => {
+      const d = rsLoad();
+      const m = rsBlank();
+      d.members.push(m);
+      rsSave(d);
+      rsFilter = 'active';
+      rsRender();
+      const el = document.querySelector(`.rs-row[data-id="${m.id}"] .rs-name`);
+      if (el) el.focus();
+    });
+
+    /* ---- 新年度にする ---- */
+    $('rsNewYear').addEventListener('click', () => {
+      const d = rsLoad();
+      const act = d.members.filter(rsIsActive);
+      if (!act.length) { alert('現役の部員がいません。'); return; }
+      const grads = act.filter(m => (Number(m.grade) || 0) >= 6);
+      const noGrade = act.filter(m => !Number(m.grade));
+      let msg = '全員の学年を1つ上げます。\n\n';
+      msg += grads.length
+        ? `▼ 卒部になる子(${grads.length}人)\n${grads.map(m => '　' + (m.name || '(名前未入力)')).join('\n')}\n\n`
+        : '卒部になる子はいません。\n\n';
+      if (noGrade.length) msg += `※ 学年が入っていない ${noGrade.length}人は、そのままです\n\n`;
+      msg += '卒部になっても記録は消えません。「卒部」の一覧に移るだけです。\n進みますか?';
+      if (!confirm(msg)) return;
+      const end = rsMarchEnd();
+      act.forEach(m => {
+        const g = Number(m.grade) || 0;
+        if (!g) return;
+        if (g >= 6) { m.grade = '6'; m.left = end; }
+        else m.grade = String(g + 1);
+      });
+      rsSave(d);
+      rsRender();
+      rsFlash($('rsStatus'), `✓ 新年度にしました(卒部 ${grads.length}人)`);
+    });
+
+    /* ---- コピー(LINEに貼る / 引き継ぐ) ---- */
+    function rsTeamPrefix() {
+      const t = (rsLoad().team || '').trim();
+      return t ? t + ' ' : '';
+    }
+    function rsShortLine(m) {
+      let s = m.name || '(名前未入力)';
+      if (m.num) s += ` #${m.num}`;
+      if (m.guardian) s += ` ／ 保護者:${m.guardian}${m.rel ? '(' + m.rel + ')' : ''}`;
+      return s;
+    }
+    function rsActiveText() {
+      const act = rsSorted(rsLoad().members.filter(rsIsActive), 'active');
+      const lines = [`【${rsTeamPrefix()}部員名簿】(${rsTodayJa()}現在)`, ''];
+      [6,5,4,3,2,1].forEach(g => {
+        const list = act.filter(m => Number(m.grade) === g);
+        if (!list.length) return;
+        lines.push(`■ ${g}年`);
+        list.forEach(m => lines.push('　' + rsShortLine(m)));
+      });
+      const none = act.filter(m => !Number(m.grade));
+      if (none.length) {
+        lines.push('■ 学年なし');
+        none.forEach(m => lines.push('　' + rsShortLine(m)));
+      }
+      const g = rsGradeSummary(act);
+      lines.push('', `現役 ${act.length}人${g ? '(' + g + ')' : ''}`, '※ 連絡先は載せていません');
+      return lines.join('\n');
+    }
+    function rsObText() {
+      const ob = rsSorted(rsLoad().members.filter(m => !rsIsActive(m)), 'ob');
+      const lines = [`【${rsTeamPrefix()}卒部生】`, ''];
+      let cur = null;
+      ob.forEach(m => {
+        const ym = rsYm(m.left) || '時期不明';
+        if (ym !== cur) { cur = ym; lines.push(`■ ${ym} 卒部`); }
+        lines.push('　' + rsShortLine(m));
+      });
+      lines.push('', `卒部生 ${ob.length}人`);
+      return lines.join('\n');
+    }
+    function rsHandoverText() {
+      const d = rsLoad();
+      const act = rsSorted(d.members.filter(rsIsActive), 'active');
+      const ob = rsSorted(d.members.filter(m => !rsIsActive(m)), 'ob');
+      const fmt = m => {
+        const head = (m.name || '(名前未入力)') + (m.num ? ` #${m.num}` : '');
+        const p = [head];
+        if (m.grade) p.push(`${m.grade}年`);
+        if (m.joined) p.push(`入部 ${m.joined}`);
+        if (m.left) p.push(`卒部 ${m.left}`);
+        if (m.guardian) p.push(`保護者:${m.guardian}${m.rel ? '(' + m.rel + ')' : ''}`);
+        if (m.tel) p.push(`連絡先:${m.tel}`);
+        if (m.seats > 0) p.push(`車${m.seats}席`);
+        if (m.memo) p.push(`メモ:${m.memo}`);
+        return '　' + p.join(' | ');
+      };
+      const lines = [
+        `【${rsTeamPrefix()}名簿(引き継ぎ用)】${rsTodayJa()}`, '',
+        '⚠ 連絡先が入っています。グループLINEには貼らないでください。', '',
+        '■ 現役',
+      ];
+      act.forEach(m => lines.push(fmt(m)));
+      if (!act.length) lines.push('　(なし)');
+      lines.push('', '■ 卒部');
+      ob.forEach(m => lines.push(fmt(m)));
+      if (!ob.length) lines.push('　(なし)');
+      lines.push('', `現役 ${act.length}人 ／ 卒部 ${ob.length}人`);
+      return lines.join('\n');
+    }
+    function rsNeedMembers() {
+      if (rsLoad().members.length) return true;
+      alert('名簿がまだ空です。「＋ 部員を追加」か「📥 取り込む」から登録してください。');
+      return false;
+    }
+    $('rsCopyActive').addEventListener('click', () => {
+      if (!rsNeedMembers()) return;
+      rsCopy(rsActiveText(), $('rsStatus'), '✓ 現役の一覧をコピーしました(連絡先なし)');
+    });
+    $('rsCopyOb').addEventListener('click', () => {
+      const ob = rsLoad().members.filter(m => !rsIsActive(m));
+      if (!ob.length) { alert('まだ卒部生の記録がありません。'); return; }
+      rsCopy(rsObText(), $('rsStatus'), '✓ 卒部生の一覧をコピーしました');
+    });
+    $('rsCopyAll').addEventListener('click', () => {
+      if (!rsNeedMembers()) return;
+      rsCopy(rsHandoverText(), $('rsStatus'), '✓ コピーしました(連絡先つき・グループLINEには貼らないでください)');
+    });
+
+    /* ---- 取り込み ---- */
+    function rsSetGuardian(m, v) {
+      const x = /^(.*?)[(（]\s*(母|父|祖父母|その他)\s*[)）]\s*$/.exec(String(v).trim());
+      if (x) { m.guardian = x[1].trim(); m.rel = x[2]; }
+      else m.guardian = String(v).trim();
+    }
+    function rsParseMember(line) {
+      const m = rsBlank();
+      // 行頭の箇条書き記号を落とす
+      let s = String(line).replace(/^[\s・\-*>＞•]+/, '');
+      if (s.indexOf('|') >= 0) {
+        const parts = s.split('|').map(p => p.trim()).filter(Boolean);
+        s = parts.shift() || '';
+        parts.forEach(p => {
+          let x;
+          if ((x = /^(\d)\s*年$/.exec(p))) { m.grade = x[1]; return; }
+          if ((x = /^入部\s*(\d{4}-\d{1,2}-\d{1,2})$/.exec(p))) { m.joined = x[1]; return; }
+          if ((x = /^卒部\s*(\d{4}-\d{1,2}-\d{1,2})$/.exec(p))) { m.left = x[1]; return; }
+          if ((x = /^保護者[:：]\s*(.+)$/.exec(p))) { rsSetGuardian(m, x[1]); return; }
+          if ((x = /^連絡先[:：]\s*(.+)$/.exec(p))) { m.tel = x[1]; return; }
+          if ((x = /^車\s*(\d+)\s*席$/.exec(p))) { m.seats = Number(x[1]); return; }
+          if ((x = /^メモ[:：]\s*(.+)$/.exec(p))) { m.memo = x[1]; return; }
+        });
+      } else {
+        const parts = s.split(/\s*[／/]\s*/);
+        s = parts.shift() || '';
+        parts.forEach(p => {
+          const x = /^保護者[:：]\s*(.+)$/.exec(p);
+          if (x) rsSetGuardian(m, x[1]);
+        });
+      }
+      let x = /[#＃]\s*([0-9０-９A-Za-z]+)\s*$/.exec(s);
+      if (x) { m.num = rsHalf(x[1]); s = s.slice(0, x.index).trim(); }
+      x = /^(\d)\s*年\s+(.+)$/.exec(s);
+      if (x) { m.grade = x[1]; s = x[2].trim(); }
+      m.name = s.trim();
+      if (!m.name) return null;
+      if (/^(なし|現役|卒部|卒部生|部員|名簿|保護者|学年なし)$/.test(m.name)) return null;
+      // 日付や人数の行(ほかのタブの出力など)は人として読まない
+      if (/\d\s*(月|日|人|円|時|分)/.test(m.name)) return null;
+      if (/^[(（]なし[)）]$/.test(m.name)) return null;
+      return m;
+    }
+    function rsParseBlock(text) {
+      const out = [];
+      let grade = '', leftYm = '', section = '';
+      rsUnknownLeft = 0;
+      String(text).split('\n').forEach(raw => {
+        const line = raw.replace(/　/g, ' ').trim();
+        if (!line) return;
+        if (/^【/.test(line)) {
+          if (/卒部生/.test(line)) { section = 'ob'; leftYm = ''; }
+          else { section = ''; leftYm = ''; }
+          grade = '';
+          return;
+        }
+        if (/^[※⚠]/.test(line)) return;
+        if (/^(現役|卒部生|卒部)\s*\d+\s*人/.test(line)) return;
+        const h = /^[■◆●▼]\s*(.+)$/.exec(line);
+        if (h) {
+          const t = h[1].trim();
+          let x;
+          if (/卒部/.test(t)) {
+            section = 'ob'; grade = '';
+            x = /(\d{4})\s*年\s*(\d{1,2})\s*月/.exec(t);
+            leftYm = x ? rsMonthEnd(Number(x[1]), Number(x[2])) : '';
+            return;
+          }
+          if (/^現役/.test(t)) { section = 'active'; leftYm = ''; grade = ''; return; }
+          if ((x = /^(\d)\s*年/.exec(t))) { grade = x[1]; return; }
+          if (/学年なし|学年未/.test(t)) { grade = ''; return; }
+          return;
+        }
+        const m = rsParseMember(line);
+        if (!m) return;
+        if (!m.grade && grade) m.grade = grade;
+        if (!m.left && section === 'ob') {
+          if (leftYm) m.left = leftYm;
+          else { m.left = rsTodayIso(); rsUnknownLeft++; }
+        }
+        out.push(m);
+      });
+      return out;
+    }
+    $('rsImportToggle').addEventListener('click', () => {
+      const box = $('rsImportBox');
+      const open = box.style.display === 'none';
+      box.style.display = open ? '' : 'none';
+      if (open) $('rsImportText').focus();
+    });
+    $('rsImportCancel').addEventListener('click', () => {
+      $('rsImportBox').style.display = 'none';
+      $('rsImportText').value = '';
+    });
+    $('rsImportBtn').addEventListener('click', () => {
+      const text = $('rsImportText').value;
+      const parsed = rsParseBlock(text);
+      if (!parsed.length) {
+        alert('取り込める内容が見つかりませんでした。\n\nLINEで届いた名簿を、そのまま貼り付けてください。\n(「現役の一覧」「卒部生の一覧」「引き継ぎ用の名簿」が取り込めます)');
+        return;
+      }
+      const cur = rsLoad();
+      const act = parsed.filter(rsIsActive).length;
+      const ob = parsed.length - act;
+      let msg = `${parsed.length}人を読み取りました(現役 ${act}人・卒部 ${ob}人)。\n\n`;
+      msg += parsed.slice(0, 8).map(m => '　' + (m.name || '(名前未入力)')).join('\n');
+      if (parsed.length > 8) msg += `\n　… ほか${parsed.length - 8}人`;
+      msg += '\n\n';
+      if (rsUnknownLeft) msg += `※ 卒部日が分からなかった人が ${rsUnknownLeft}人います。今日の日付を入れてあります(あとで直せます)\n\n`;
+      if (cur.members.length) msg += `⚠ いま登録している ${cur.members.length}人は、この内容に置き換わります。\n\n`;
+      msg += '取り込みますか?';
+      if (!confirm(msg)) return;
+      const teamLine = /^【\s*(.*?)\s*(部員名簿|卒部生|名簿)/m.exec(text);
+      const team = teamLine && teamLine[1] ? teamLine[1].trim() : cur.team;
+      rsSave({ team, members: parsed });
+      $('rsTeam').value = team || '';
+      $('rsImportBox').style.display = 'none';
+      $('rsImportText').value = '';
+      rsFilter = 'active';
+      rsRender();
+      rsFlash($('rsStatus'), `✓ ${parsed.length}人を取り込みました`);
+    });
+
+    /* ---- ほかのタブに入れる ---- */
+    function rsNeedActive() {
+      const a = rsActiveMembers().filter(m => m.name);
+      if (a.length) return a;
+      alert('現役の部員がいません。\n先に名簿を登録するか、「卒部」の子を現役に戻してください。');
+      return null;
+    }
+    function rsConfirmList(title, items) {
+      return confirm(`${title}\n\n${items.map(s => '　' + s).join('\n')}\n\nよろしいですか?`);
+    }
+
+    $('rsToCarKids').addEventListener('click', () => {
+      const a = rsNeedActive(); if (!a) return;
+      const names = a.map(m => m.name);
+      if (!rsConfirmList(`配車タブの「参加する子」を、現役 ${names.length}人に入れ替えます。`, names)) return;
+      $('kidsList').value = names.join('\n');
+      saveCarpool();
+      rsFlash($('rsSendStatus'), `✓ 配車タブに ${names.length}人を入れました`);
+    });
+
+    $('rsToCarDrivers').addEventListener('click', () => {
+      const a = rsNeedActive(); if (!a) return;
+      const map = new Map();
+      a.forEach(m => {
+        if (m.seats <= 0) return;
+        const key = rsSurname(m);
+        if (!key) return;
+        if (!map.has(key) || map.get(key) < m.seats) map.set(key, m.seats);
+      });
+      const list = [...map.entries()];
+      if (!list.length) {
+        alert('「車の席数」が1以上の保護者がいません。\n各部員の「くわしく」を開いて、車の席数を入れてください。');
+        return;
+      }
+      if (!rsConfirmList(`配車タブの「車を出せる家」を、${list.length}台に入れ替えます。`, list.map(([n, c]) => `${n}:${c}席`))) return;
+      $('driverList').innerHTML = list.map(([n, c]) => `
+          <div class="driver-row">
+            <input type="text" class="driver-name" value="${esc(n)}" placeholder="例:田中">
+            <input type="number" class="driver-cap" min="1" max="10" value="${c}" aria-label="席数">
+            <button type="button" class="remove-row" onclick="removeDriver(this)">×</button>
+          </div>`).join('');
+      saveCarpool();
+      rsFlash($('rsSendStatus'), `✓ 配車タブに ${list.length}台を入れました`);
+    });
+
+    function rsGuardianNames(a) {
+      const seen = [];
+      a.forEach(m => {
+        const n = (m.guardian || '').trim();
+        if (n && seen.indexOf(n) < 0) seen.push(n);
+      });
+      return seen;
+    }
+    $('rsToDuty').addEventListener('click', () => {
+      const a = rsNeedActive(); if (!a) return;
+      const names = rsGuardianNames(a);
+      if (!names.length) { alert('保護者の名前が入っていません。\n各部員の行の「保護者」に名前を入れてください。'); return; }
+      if (!rsConfirmList(`練習当番タブの「保護者リスト」を、${names.length}人に入れ替えます。`, names)) return;
+      $('parentList').value = names.join('\n');
+      saveDutyInput();
+      rsFlash($('rsSendStatus'), `✓ 練習当番タブに ${names.length}人を入れました`);
+    });
+    $('rsToEvent').addEventListener('click', () => {
+      const a = rsNeedActive(); if (!a) return;
+      const names = rsGuardianNames(a);
+      if (!names.length) { alert('保護者の名前が入っていません。\n各部員の行の「保護者」に名前を入れてください。'); return; }
+      if (!rsConfirmList(`自校試合タブの「保護者リスト」を、${names.length}人に入れ替えます。`, names)) return;
+      $('eventParents').value = names.join('\n');
+      try {
+        const d = JSON.parse(localStorage.getItem(EVENT_KEY) || '{}');
+        d.parents = $('eventParents').value;
+        localStorage.setItem(EVENT_KEY, JSON.stringify(d));
+      } catch (e) { /* 保存できなくても画面には入っている */ }
+      rsFlash($('rsSendStatus'), `✓ 自校試合タブに ${names.length}人を入れました`);
+    });
+
+    $('rsToKotei').addEventListener('click', () => {
+      const a = rsNeedActive(); if (!a) return;
+      const have = [...document.querySelectorAll('#ktKidList .kt-name')].map(i => i.value.trim()).filter(Boolean);
+      const fresh = a.map(m => m.name).filter(n => have.indexOf(n) < 0);
+      if (!fresh.length) { rsFlash($('rsSendStatus'), 'すでに全員入っています'); return; }
+      fresh.forEach(n => {
+        const blank = [...document.querySelectorAll('#ktKidList .kt-kid')].find(r => !r.querySelector('.kt-name').value.trim());
+        if (blank) blank.querySelector('.kt-name').value = n;
+        else ktAddKidRow({ name: n });
+      });
+      ktSave();
+      rsFlash($('rsSendStatus'), `✓ 固定休タブに ${fresh.length}人を追加しました(曜日の設定はそのまま)`);
+    });
+
+    $('rsToDepo').addEventListener('click', () => {
+      const a = rsNeedActive(); if (!a) return;
+      const counts = new Map();
+      a.forEach(m => {
+        const s = rsSurname(m);
+        if (!s) return;
+        counts.set(s, (counts.get(s) || 0) + 1);
+      });
+      const depo = getDepo();
+      const have = depo.families.map(f => (f.name || '').trim());
+      const fresh = [...counts.entries()].filter(([n]) => have.indexOf(n) < 0);
+      if (!fresh.length) { rsFlash($('rsSendStatus'), 'すでに全家庭が入っています'); return; }
+      if (!rsConfirmList(`月謝タブの家庭リストに ${fresh.length}家庭を追加します。\nいまある家庭と取引の記録は、そのまま残ります。`, fresh.map(([n, c]) => `${n}(子ども${c}人)`))) return;
+      fresh.forEach(([n, c]) => depo.families.push({ id: 'fam-' + rsId(), name: n, kids: c }));
+      saveDepo(depo);
+      renderFamilies();
+      rsFlash($('rsSendStatus'), `✓ 月謝タブに ${fresh.length}家庭を追加しました`);
+    });
+
+    /* ---- 全部消す ---- */
+    $('rsClearAll').addEventListener('click', () => {
+      const d = rsLoad();
+      if (!d.members.length) { alert('名簿はまだ空です。'); return; }
+      const ob = d.members.filter(m => !rsIsActive(m)).length;
+      if (!confirm(`名簿を全部消します(現役・卒部あわせて ${d.members.length}人${ob ? '、うち卒部生 ' + ob + '人' : ''})。\n\n歴代の記録も消えます。元に戻せません。\n先に「引き継ぎ用の名簿をコピー」でバックアップを取りましたか?\n\n進みますか?`)) return;
+      if (!confirm('もう一度確認します。\n\n本当に名簿を全部消しますか?')) return;
+      localStorage.removeItem(RS_KEY);
+      $('rsTeam').value = '';
+      rsFilter = 'active';
+      rsRender();
+      rsFlash($('rsStatus'), '名簿を消しました');
+    });
+
+    /* ---- 起動 ---- */
+    $('rsTeam').addEventListener('input', () => {
+      const d = rsLoad();
+      d.team = $('rsTeam').value;
+      rsSave(d);
+    });
+    (function rsInit() {
+      $('rsTeam').value = rsLoad().team || '';
+      rsRender();
+    })();
+
+    // 自動テスト用
+    window.__roster = {
+      KEY: RS_KEY,
+      get data() { return rsLoad(); },
+      save: rsSave, render: rsRender,
+      activeText: rsActiveText, obText: rsObText, handoverText: rsHandoverText,
+      parseBlock: rsParseBlock, parseMember: rsParseMember,
+      surname: rsSurname, sorted: rsSorted, marchEnd: rsMarchEnd, monthEnd: rsMonthEnd,
+      setFilter(f) { rsFilter = f; rsRender(); },
+      get unknownLeft() { return rsUnknownLeft; },
+    };
+
     $('openAbout').addEventListener('click', () => {
       alert(
         '【秘書ノート 番外編 / スポ少サポートツール】\n\n' +
@@ -1829,7 +2546,8 @@
         '・📋 練習当番:期間+曜日で月間の当番を公平ローテ\n' +
         '・🏫 自校試合(設営):開催案内+会場設営など役割分担(希望・常駐考慮)\n' +
         '・💰 月謝・集金:デポジット式で立替・両替をなくす(残高は取引履歴から自動計算)\n' +
-        '・📅 固定休:子どもごとの来られない曜日から、練習日ごとの参加見込みを計算\n\n' +
+        '・📅 固定休:子どもごとの来られない曜日から、練習日ごとの参加見込みを計算\n' +
+        '・👥 部員名簿:部員と保護者の名簿をここ一つに。卒部した子は消さず「卒部」へ移して歴代の名簿に。ほかのタブへ名前を流し込めます\n\n' +
         '・入力した情報は外部に送信されません(localStorage完結)\n' +
         '・APIキー不要・登録不要・課金なし\n' +
         '・問い合わせ対応は行っていません(Issue報告は歓迎)\n' +
