@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>秘書ノート / 慶弔リマインダー</title>
+<style>
+  :root {
+    --crimson: #c41e3a; --crimson-dark: #a31830; --navy: #1f2d3d; --soft-cream: #fffbea;
+    --stone-50: #fafaf9; --stone-100: #f5f5f4; --stone-200: #e7e5e4; --stone-300: #d6d3d1;
+    --stone-400: #a8a29e; --stone-500: #78716c; --stone-600: #57534e; --stone-700: #44403c;
+    --danger: #d0021b; --warn: #b45309; --warn-bg: #fff7ed; --ok: #15803d;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Hiragino Sans", "Meiryo", sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: var(--stone-700); background: var(--stone-50); }
+  .brand { color: var(--stone-500); font-size: 0.85rem; letter-spacing: 0.1em; margin-bottom: 0.2rem; }
+  h1 { font-size: 1.6rem; border-bottom: 2px solid var(--crimson); padding-bottom: 0.5rem; margin-top: 0.2rem; color: var(--navy); }
+  .subcopy { color: var(--stone-600); font-size: 0.92rem; margin: 0.6rem 0 1rem; line-height: 1.8; }
+  .privacy-box { background: var(--soft-cream); border: 1px solid #f0e2b6; border-radius: 6px; padding: 0.7rem 0.9rem; font-size: 0.85rem; color: var(--stone-600); line-height: 1.7; margin-bottom: 1.2rem; }
+  .card { background: #fff; border: 1px solid var(--stone-200); border-radius: 8px; padding: 1rem 1.1rem; margin-bottom: 1.1rem; }
+  .card > h2 { font-size: 1.05rem; margin: 0 0 0.8rem; color: var(--navy); border-left: 4px solid var(--crimson); padding-left: 0.55rem; }
+  .card > h3 { font-size: 0.95rem; margin: 1.3rem 0 0.6rem; color: var(--navy); }
+  label { display: block; font-size: 0.82rem; color: var(--stone-600); margin-bottom: 0.25rem; }
+  input[type=text], input[type=date], input[type=datetime-local], select, textarea { width: 100%; padding: 0.5rem 0.6rem; border: 1px solid var(--stone-300); border-radius: 5px; font-size: 0.95rem; font-family: inherit; color: var(--stone-700); background: #fff; }
+  textarea { resize: vertical; min-height: 5.5rem; line-height: 1.8; }
+  .row { display: flex; gap: 0.7rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+  .field { flex: 1 1 12rem; min-width: 0; }
+  .field.narrow { flex: 0 0 8.5rem; }
+  .field.wide { flex: 1 1 100%; }
+  .note { font-size: 0.78rem; color: var(--stone-500); margin-top: 0.3rem; line-height: 1.8; }
+  button { font-family: inherit; cursor: pointer; border-radius: 5px; font-size: 0.9rem; }
+  .btn-main { background: var(--crimson); color: #fff; border: none; padding: 0.6rem 1.1rem; font-weight: 600; }
+  .btn-main:hover { background: var(--crimson-dark); }
+  .btn-sub { background: var(--stone-100); color: var(--stone-700); border: 1px solid var(--stone-300); padding: 0.45rem 0.8rem; }
+  .btn-sub:hover { background: var(--stone-200); }
+  .btn-copy { background: var(--navy); color: #fff; border: none; padding: 0.55rem 0.95rem; }
+  .btn-danger { background: #fff; color: var(--danger); border: 1px solid #f0c0c6; padding: 0.4rem 0.7rem; font-size: 0.82rem; }
+  .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+  .hidden { display: none !important; }
+
+  .tabs { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 1rem; border-bottom: 1px solid var(--stone-200); padding-bottom: 0.6rem; }
+  .tab { background: var(--stone-100); border: 1px solid var(--stone-300); color: var(--stone-600); padding: 0.5rem 0.85rem; font-size: 0.88rem; }
+  .tab.on { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 600; }
+
+  .banner { border-radius: 6px; padding: 0.85rem 1rem; font-size: 0.88rem; line-height: 1.9; margin-bottom: 1rem; }
+  .banner.prev { background: #f8fafc; border: 1px solid #cbd5e1; color: var(--stone-700); }
+  .banner.prev .ttl { font-weight: 700; color: var(--navy); display: block; margin-bottom: 0.2rem; }
+  .banner.rule { background: var(--stone-100); border: 1px solid var(--stone-200); color: var(--stone-600); font-size: 0.85rem; }
+
+  .ev { border: 1px solid var(--stone-200); border-radius: 7px; padding: 0.85rem 0.95rem; background: #fff; margin-bottom: 0.8rem; }
+  .ev.is-done { background: var(--stone-100); border-color: var(--stone-200); }
+  .ev-head { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; }
+  .ev-who { font-size: 1.02rem; font-weight: 700; color: var(--navy); }
+  .ev-kind { font-size: 0.76rem; padding: 0.12rem 0.55rem; border-radius: 999px; border: 1px solid var(--stone-300); background: var(--stone-100); color: var(--stone-600); font-weight: 600; white-space: nowrap; }
+  .ev-kind.sad { background: #f8fafc; border-color: #cbd5e1; color: #475569; }
+  .ev-sub { font-size: 0.85rem; color: var(--stone-600); margin-top: 0.2rem; line-height: 1.7; }
+  .ev-meta { font-size: 0.79rem; color: var(--stone-500); margin-top: 0.3rem; }
+
+  .tasks { list-style: none; padding: 0; margin: 0.8rem 0 0; display: flex; flex-direction: column; gap: 0.45rem; }
+  .task { display: flex; gap: 0.6rem; align-items: flex-start; border: 1px solid var(--stone-200); border-radius: 6px; padding: 0.55rem 0.7rem; background: var(--stone-50); }
+  .task.done { background: var(--stone-100); border-color: var(--stone-200); }
+  .task.done .task-label { text-decoration: line-through; color: var(--stone-400); }
+  .task input[type=checkbox] { margin-top: 0.22rem; flex: 0 0 auto; width: 1rem; height: 1rem; cursor: pointer; }
+  .task-body { flex: 1 1 auto; min-width: 0; }
+  .task-label { font-size: 0.92rem; color: var(--stone-700); font-weight: 600; }
+  .task-hint { font-size: 0.78rem; color: var(--stone-500); margin-top: 0.2rem; line-height: 1.7; }
+  .task-due { font-size: 0.79rem; margin-top: 0.22rem; color: var(--stone-500); }
+  .task-due.soon { color: var(--warn); font-weight: 600; }
+  .task-due.past { color: var(--stone-400); }
+  .task-due.none { color: var(--stone-400); font-style: normal; }
+
+  table.rules { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  table.rules th, table.rules td { border: 1px solid var(--stone-200); padding: 0.4rem 0.45rem; text-align: left; vertical-align: middle; }
+  table.rules th { background: var(--stone-100); color: var(--stone-600); font-weight: 600; white-space: nowrap; font-size: 0.8rem; }
+  table.rules td input[type=text] { padding: 0.3rem 0.4rem; font-size: 0.85rem; }
+  table.rules td.rel { font-weight: 600; color: var(--navy); white-space: nowrap; }
+  table.rules td.ck { text-align: center; }
+  table.rules td.ck button { white-space: nowrap; padding: 0.3rem 0.55rem; font-size: 0.78rem; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  .chk-result { margin-top: 0.8rem; }
+  .chk-hit { border: 1px solid #fed7aa; background: var(--warn-bg); border-radius: 6px; padding: 0.6rem 0.8rem; margin-bottom: 0.5rem; font-size: 0.86rem; line-height: 1.8; color: var(--warn); }
+  .chk-hit .w { font-weight: 700; }
+  .chk-ok { border: 1px solid #bbf7d0; background: #f0fdf4; border-radius: 6px; padding: 0.6rem 0.8rem; font-size: 0.86rem; color: var(--ok); line-height: 1.8; }
+
+  .ann { border: 1px solid var(--stone-200); border-radius: 6px; padding: 0.6rem 0.8rem; background: #fff; margin-bottom: 0.5rem; display: flex; gap: 0.7rem; align-items: baseline; flex-wrap: wrap; }
+  .ann.soon { border-color: #fed7aa; background: var(--warn-bg); }
+  .ann-date { font-weight: 700; color: var(--navy); font-size: 0.92rem; white-space: nowrap; }
+  .ann-label { font-size: 0.9rem; color: var(--stone-700); }
+  .ann-note { font-size: 0.79rem; color: var(--stone-500); }
+
+  .empty { color: var(--stone-500); font-size: 0.9rem; padding: 1.3rem 0; text-align: center; line-height: 1.9; }
+  .output-text { width: 100%; min-height: 9rem; font-family: ui-monospace, "Consolas", monospace; font-size: 0.84rem; line-height: 1.8; }
+  .caution { background: var(--warn-bg); border: 1px solid #fed7aa; color: var(--warn); border-radius: 6px; padding: 0.7rem 0.9rem; font-size: 0.85rem; line-height: 1.8; margin-bottom: 0.8rem; }
+  .status { font-size: 0.85rem; color: var(--ok); }
+  footer { margin-top: 2.2rem; padding-top: 1rem; border-top: 1px solid var(--stone-200); font-size: 0.8rem; color: var(--stone-500); line-height: 1.9; }
+  footer a { color: var(--stone-600); }
+  @media (max-width: 600px) {
+    body { margin: 1rem auto; }
+    .field.narrow { flex: 1 1 8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="brand">秘書ノート <span style="opacity:.6">Hisho Notes</span></div>
+<h1>慶弔リマインダー</h1>
+<p class="subcopy">
+  「お香典はいくらが相場ですか」── そう調べる前に、確かめることがあります。<br>
+  <strong>前回、御社はどうされましたか。</strong><br>
+  慶弔で本当にこわいのは相場から外れることではなく、自社の中で一貫していないことです。<br>
+  一貫性をつくるのは、記憶ではなく記録です。
+</p>
+
+<div class="privacy-box">
+  入力した内容は<strong>お使いの端末の中にだけ保存され、どこにも送信されません</strong>。サーバーも登録もありません。<br>
+  訃報やご家族のお名前は、とりわけ扱いに注意が要る情報です。<strong>共用のパソコンでのご利用はおすすめしません。</strong><br>
+  このツールが出す期限や文例は<strong>あくまで目安</strong>です。斎場・電報会社・ご宗派・地域によって異なります。最後は必ずご自身でご確認ください。
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="tab on" data-tab="now" type="button">いま起きたこと</button>
+  <button class="tab" data-tab="log" type="button">記録</button>
+  <button class="tab" data-tab="annual" type="button">年間の慶事</button>
+  <button class="tab" data-tab="words" type="button">文面</button>
+  <button class="tab" data-tab="rules" type="button">自社の規程</button>
+  <button class="tab" data-tab="data" type="button">データ</button>
+</div>
+
+<!-- ===== いま起きたこと ===== -->
+<section id="pane-now">
+  <div class="card">
+    <h2>出来事を登録する</h2>
+    <div class="row">
+      <div class="field narrow">
+        <label for="evKind">事由</label>
+        <select id="evKind"></select>
+      </div>
+      <div class="field">
+        <label for="evWho">どなた（故人・ご本人のお名前など）</label>
+        <input type="text" id="evWho" placeholder="例）山田太郎 様のご尊父様">
+      </div>
+      <div class="field">
+        <label for="evOrg">相手先（会社・団体名）</label>
+        <input type="text" id="evOrg" placeholder="例）株式会社○○商事">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field narrow">
+        <label for="evRel">関係</label>
+        <select id="evRel"></select>
+      </div>
+      <div class="field narrow" id="wrapReligion">
+        <label for="evReligion">宗教・形式</label>
+        <select id="evReligion">
+          <option value="不明">わからない</option>
+          <option value="仏式">仏式</option>
+          <option value="神式">神式</option>
+          <option value="キリスト教式">キリスト教式</option>
+          <option value="無宗教">無宗教・お別れの会</option>
+        </select>
+      </div>
+      <div class="field" id="wrapTsuya">
+        <label for="evTsuya">通夜の日時</label>
+        <input type="datetime-local" id="evTsuya">
+      </div>
+      <div class="field" id="wrapKokubetsu">
+        <label for="evKokubetsu">告別式の日時</label>
+        <input type="datetime-local" id="evKokubetsu">
+      </div>
+      <div class="field hidden" id="wrapDate">
+        <label for="evDate">式典・お祝いの日</label>
+        <input type="datetime-local" id="evDate">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="evPlace">場所（斎場・式場）</label>
+        <input type="text" id="evPlace" placeholder="例）○○会館 第2ホール">
+      </div>
+      <div class="field" id="wrapChief">
+        <label for="evChief">喪主のお名前</label>
+        <input type="text" id="evChief" placeholder="弔電の宛先に要ります">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-main" id="btnAddEvent" type="button">登録して、やることを出す</button>
+      <span class="status hidden" id="addStatus"></span>
+    </div>
+    <p class="note">
+      日時を入れると、やることごとに残り時間が出ます。わからないところは空のままで構いません。<br>
+      あとから直せます。
+    </p>
+  </div>
+
+  <div id="openList"></div>
+</section>
+
+<!-- ===== 記録 ===== -->
+<section id="pane-log" class="hidden">
+  <div class="card">
+    <h2>これまでの慶弔</h2>
+    <p class="note" style="margin-top:0">
+      次に同じ相手で何かあったとき、ここが「前回はこうした」の答えになります。<br>
+      消さずに残しておくことが、いちばんの備えです。
+    </p>
+    <div id="logList" style="margin-top:0.9rem"></div>
+  </div>
+</section>
+
+<!-- ===== 年間の慶事 ===== -->
+<section id="pane-annual" class="hidden">
+  <div class="card">
+    <h2>事前にわかっている慶事</h2>
+    <p class="note" style="margin-top:0">
+      創立記念日・ご就任日など、毎年めぐってくるものを入れておきます。<br>
+      <strong>周年は節目（5年ごと）のときだけ出します。</strong>毎年出すと、見なくなるからです。
+    </p>
+    <div class="row" style="margin-top:0.9rem">
+      <div class="field">
+        <label for="anOrg">相手先</label>
+        <input type="text" id="anOrg" placeholder="例）株式会社○○商事">
+      </div>
+      <div class="field narrow">
+        <label for="anKind">名目</label>
+        <select id="anKind">
+          <option value="創立記念日">創立記念日</option>
+          <option value="ご就任日">ご就任日</option>
+          <option value="開業記念日">開業記念日</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+      <div class="field narrow">
+        <label for="anMonth">月</label>
+        <select id="anMonth"></select>
+      </div>
+      <div class="field narrow">
+        <label for="anDay">日</label>
+        <select id="anDay"></select>
+      </div>
+      <div class="field narrow">
+        <label for="anSince">起点の年（任意）</label>
+        <input type="text" id="anSince" placeholder="例）1998">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-sub" id="btnAddAnnual" type="button">追加する</button>
+    </div>
+    <p class="note">起点の年を入れると「○周年」が計算されます。空でも使えます。</p>
+
+    <h3>これから3か月</h3>
+    <div id="annualSoon"></div>
+
+    <h3>登録しているもの</h3>
+    <div id="annualAll"></div>
+  </div>
+</section>
+
+<!-- ===== 文面 ===== -->
+<section id="pane-words" class="hidden">
+  <div class="card">
+    <h2>文例</h2>
+    <div class="row">
+      <div class="field narrow">
+        <label for="tplKind">場面</label>
+        <select id="tplKind"></select>
+      </div>
+      <div class="field narrow">
+        <label for="tplReligion">宗教・形式</label>
+        <select id="tplReligion">
+          <option value="不明">わからない</option>
+          <option value="仏式">仏式</option>
+          <option value="神式">神式</option>
+          <option value="キリスト教式">キリスト教式</option>
+          <option value="無宗教">無宗教・お別れの会</option>
+        </select>
+      </div>
+    </div>
+    <div class="banner rule" id="tplCaveat"></div>
+    <textarea class="output-text" id="tplOut" rows="7"></textarea>
+    <div class="actions" style="margin-top:0.6rem">
+      <button class="btn-copy" id="btnCopyTpl" type="button">コピーする</button>
+      <button class="btn-sub" id="btnToChecker" type="button">この文面を下で点検する</button>
+      <span class="status hidden" id="tplStatus">コピーしました</span>
+    </div>
+    <p class="note">
+      【　】のところは置き換えてお使いください。<br>
+      文例はあくまで一般的な型です。ご宗派やお付き合いの深さによって、ふさわしい言い方は変わります。
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>忌み言葉の点検</h2>
+    <p class="note" style="margin-top:0">
+      ご自分で書かれた文面を貼ると、避けたほうがよいとされる言葉を<strong>指摘だけ</strong>します。<br>
+      書き直しはしません。直すかどうかは、お書きになったご本人が決めることだからです。
+    </p>
+    <div class="row" style="margin-top:0.8rem">
+      <div class="field narrow">
+        <label for="chkScene">場面</label>
+        <select id="chkScene">
+          <option value="弔事">弔事</option>
+          <option value="結婚">結婚</option>
+          <option value="出産">出産</option>
+          <option value="その他の慶事">その他の慶事</option>
+        </select>
+      </div>
+      <div class="field narrow">
+        <label for="chkReligion">宗教・形式</label>
+        <select id="chkReligion">
+          <option value="不明">わからない</option>
+          <option value="仏式">仏式</option>
+          <option value="神式">神式</option>
+          <option value="キリスト教式">キリスト教式</option>
+          <option value="無宗教">無宗教・お別れの会</option>
+        </select>
+      </div>
+    </div>
+    <textarea class="output-text" id="chkIn" rows="6" placeholder="点検したい文面を貼ってください"></textarea>
+    <div class="actions" style="margin-top:0.6rem">
+      <button class="btn-main" id="btnCheck" type="button">点検する</button>
+    </div>
+    <div class="chk-result" id="chkResult"></div>
+  </div>
+</section>
+
+<!-- ===== 自社の規程 ===== -->
+<section id="pane-rules" class="hidden">
+  <div class="card">
+    <h2>自社の慶弔規程</h2>
+    <div class="caution">
+      <strong>金額の初期値は、あえて入れていません。</strong><br>
+      慶弔の金額は、地域・業界・ご宗派・お付き合いの深さで大きく変わります。こちらで数字を出すと、それが「正解」として独り歩きしてしまいます。<br>
+      <strong>御社の規程をそのまま写してお使いください。</strong>規程がまだなければ、ここで決めたものが規程になります。
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="defHolder">差出人の名義（既定）</label>
+        <input type="text" id="defHolder" placeholder="例）合同会社○○ 代表 ○○○○">
+      </div>
+    </div>
+    <div class="actions" style="margin-bottom:0.9rem">
+      <button class="btn-sub" id="btnLoadTemplate" type="button">よくある関係の一覧を読み込む（金額は空のまま）</button>
+      <button class="btn-sub" id="btnAddRule" type="button">関係を1つ追加</button>
+    </div>
+    <div class="table-wrap">
+      <table class="rules">
+        <thead>
+          <tr>
+            <th>関係</th>
+            <th>弔事 金額</th>
+            <th>供花</th>
+            <th>弔電</th>
+            <th>結婚</th>
+            <th>出産</th>
+            <th>就任・昇進</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="rulesBody"></tbody>
+      </table>
+    </div>
+    <p class="note">入力はその場で保存されます。金額は「30,000」でも「3万円」でも、書きやすい形で構いません。</p>
+  </div>
+</section>
+
+<!-- ===== データ ===== -->
+<section id="pane-data" class="hidden">
+  <div class="card">
+    <h2>バックアップ</h2>
+    <p class="note" style="margin-top:0">
+      このツールのデータは、お使いのブラウザの中にだけあります。<br>
+      パソコンを買い替えるとき、ブラウザの履歴を消すとき、別の端末でも使いたいときは、ここで書き出してください。
+    </p>
+    <div class="actions" style="margin-top:0.9rem">
+      <button class="btn-copy" id="btnExport" type="button">バックアップを書き出す</button>
+      <button class="btn-sub" id="btnImport" type="button">バックアップを読み込む</button>
+      <input type="file" id="fileImport" accept="application/json,.json" class="hidden">
+    </div>
+    <div class="caution" style="margin-top:1rem">
+      書き出したファイルには、お名前やご家族の情報が入っています。<strong>共有フォルダには置かないでください。</strong>使い終わったら削除をおすすめします。
+    </div>
+  </div>
+  <div class="card">
+    <h2>すべて消す</h2>
+    <p class="note" style="margin-top:0">記録・規程・年間の慶事、すべてを消します。元に戻せません。</p>
+    <div class="actions" style="margin-top:0.8rem">
+      <button class="btn-danger" id="btnWipe" type="button">すべて消す</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  秘書ノート 第8作 ─ 役員秘書・経営者・士業のための業務ツール集<br>
+  このツールは無料でお使いいただけます。<strong>ご利用によって生じた問題について、弊社は責任を負いかねます。</strong>期限・金額・文面は目安です。ご判断は必ずご自身でお願いいたします。<br>
+  <a href="https://github.com/aurorance-1015/hisho-notes" target="_blank" rel="noopener">GitHub</a> ・
+  <a href="https://aurorance.biz/" target="_blank" rel="noopener">aurorance.biz</a>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'hishoKeicho';
+  var SCHEMA_VERSION = 1;
+
+  var KINDS = ['弔事', '結婚', '出産', '就任・昇進', '周年・記念', 'その他のお祝い'];
+  var SAD = '弔事';
+  var DEFAULT_RELS = ['社員本人', '社員の配偶者', '社員の父母', '社員の子', '社員の兄弟姉妹', '取引先の代表・役員', '取引先の担当者', 'その他'];
+
+  // ---- やることの定義。base = 起点、hours = 起点からのずれ（マイナスは前） ----
+  var TASK_DEFS = {
+    '弔事': [
+      { k: 'notify', label: '社内に知らせる', hint: '参列の可否をすぐ判断してもらう必要があります', base: 'now', hours: 24 },
+      { k: 'attend', label: '参列者を決める', hint: '', base: 'tsuya', hours: -12 },
+      { k: 'telegram', label: '弔電を手配する', hint: '斎場名・「斎場気付」・喪主のお名前が要ります', base: 'tsuya', hours: -3 },
+      { k: 'flower', label: '供花を手配する', hint: '札名（会社名・役職・氏名）の表記を決めておきます', base: 'tsuya', hours: -24 },
+      { k: 'koden', label: '香典を用意する', hint: '金額と名義。参列しない場合は現金書留で', base: 'tsuya', hours: 0 }
+    ],
+    '結婚': [
+      { k: 'notify', label: '社内に知らせる', hint: '', base: 'now', hours: 48 },
+      { k: 'letter', label: 'お祝い状を出す', hint: '', base: 'date', hours: -24 * 7 },
+      { k: 'telegram', label: '祝電を手配する', hint: '式場名と式の開始時刻が要ります', base: 'date', hours: -24 },
+      { k: 'gift', label: 'ご祝儀・贈答を用意する', hint: '金額と名義', base: 'date', hours: 0 }
+    ],
+    '出産': [
+      { k: 'notify', label: '社内に知らせる', hint: '', base: 'now', hours: 48 },
+      { k: 'letter', label: 'お祝い状を出す', hint: '', base: 'now', hours: 24 * 14 },
+      { k: 'gift', label: 'お祝いを用意する', hint: '', base: 'now', hours: 24 * 30 }
+    ],
+    '就任・昇進': [
+      { k: 'notify', label: '社内に知らせる', hint: '', base: 'now', hours: 48 },
+      { k: 'letter', label: 'お祝い状を出す', hint: '早いほうが心証がよいとされます', base: 'now', hours: 24 * 7 },
+      { k: 'gift', label: '贈答を手配する', hint: '', base: 'now', hours: 24 * 14 },
+      { k: 'record', label: '名簿の役職を直す', hint: '年賀状リストや名刺データも', base: 'now', hours: 24 * 7 }
+    ],
+    '周年・記念': [
+      { k: 'notify', label: '社内に知らせる', hint: '', base: 'now', hours: 48 },
+      { k: 'letter', label: 'お祝い状を出す', hint: '', base: 'date', hours: -24 * 7 },
+      { k: 'telegram', label: '祝電を手配する', hint: '式典の会場と開始時刻が要ります', base: 'date', hours: -24 },
+      { k: 'gift', label: '贈答を手配する', hint: '', base: 'date', hours: -24 * 3 }
+    ],
+    'その他のお祝い': [
+      { k: 'notify', label: '社内に知らせる', hint: '', base: 'now', hours: 48 },
+      { k: 'letter', label: 'お祝い状を出す', hint: '', base: 'now', hours: 24 * 7 },
+      { k: 'gift', label: '贈答を手配する', hint: '', base: 'now', hours: 24 * 14 }
+    ]
+  };
+
+  // ---- 忌み言葉 ----
+  var REPEAT_WORDS = ['重ね重ね', 'かさねがさね', 'たびたび', '度々', 'またまた', 'ますます', 'いよいよ', '再び', '再三', '返す返す', 'かえすがえす', 'くれぐれも', 'しばしば', '次々', '重ねて', '引き続き'];
+  var SAD_DIRECT = ['死亡', '死去', '急死', '生存中', '生きていた頃', '死んだ'];
+  var SAD_UNLUCKY = ['浮かばれない', '迷う'];
+  var WED_NG = ['切れる', '別れる', '終わる', '終わり', '離れる', '戻る', '帰る', '冷める', '冷える', '壊れる', '破れる', '去る', '流れる', '割れる'];
+  var BIRTH_NG = ['流れる', '落ちる', '消える', '失う'];
+  var BUDDHIST = ['ご冥福', '冥福', '成仏', '供養', '往生'];
+  var CHRISTIAN_ONLY = ['天国'];
+
+  // ---- 文例 ----
+  var TEMPLATES = {
+    '弔電': {
+      '仏式': '【ご続柄】のご逝去の報に接し、謹んでお悔やみ申し上げます。\nご生前のご厚情に深く感謝申し上げますとともに、心よりご冥福をお祈りいたします。\n\n【名義】',
+      '神式': '【ご続柄】のご逝去の報に接し、謹んでお悔やみ申し上げます。\nご生前のご厚情に深く感謝申し上げますとともに、御霊のご平安を心よりお祈りいたします。\n\n【名義】',
+      'キリスト教式': '【ご続柄】のご召天の報に接し、謹んでお悔やみ申し上げます。\nご遺族の皆様の上に、神様のお慰めがありますようお祈りいたします。\n\n【名義】',
+      '無宗教': '【ご続柄】のご逝去の報に接し、謹んでお悔やみ申し上げます。\nご生前のご厚情に深く感謝申し上げますとともに、ご遺族の皆様に心よりお見舞い申し上げます。\n\n【名義】',
+      '不明': '【ご続柄】のご逝去の報に接し、謹んでお悔やみ申し上げます。\nご生前のご厚情に深く感謝申し上げますとともに、ご遺族の皆様に心よりお見舞い申し上げます。\n\n【名義】'
+    },
+    'お悔やみのメール': {
+      '*': '件名：お悔やみ申し上げます（【貴社名】／【差出人】）\n\n【貴社名】\n【お相手のお名前】様\n\n平素より大変お世話になっております。【差出人】でございます。\n\n【ご続柄】のご逝去を承り、謹んでお悔やみ申し上げます。\nご多用のところ恐れ入りますので、ご返信には及びません。\n\nご無理をなさいませんよう、どうぞご自愛ください。\n\n【名義】'
+    },
+    'ご就任のお祝い状': {
+      '*': '拝啓　時下ますますご清栄のこととお慶び申し上げます。\n\nこのたびは【役職】にご就任とのこと、誠におめでとうございます。\n日頃のご精励が実を結ばれたものと、心よりお慶び申し上げます。\n\n今後ますますのご活躍を祈念いたしますとともに、変わらぬお引き立てを賜りますようお願い申し上げます。\n\n敬具\n\n【名義】'
+    },
+    '周年のお祝い状': {
+      '*': '拝啓　時下ますますご清栄のこととお慶び申し上げます。\n\nこのたびは創立【年数】周年を迎えられましたこと、誠におめでとうございます。\nひとえに【お相手のお名前】様をはじめ、皆様のたゆまぬご努力の賜物と拝察いたします。\n\n今後のさらなるご発展を心よりお祈り申し上げます。\n\n敬具\n\n【名義】'
+    },
+    'ご結婚のお祝い状': {
+      '*': '拝啓　このたびはご結婚、誠におめでとうございます。\n\nおふたりの新しい門出を、心よりお祝い申し上げます。\n末永くお幸せな日々をお過ごしになりますよう、お祈りいたします。\n\n敬具\n\n【名義】'
+    }
+  };
+
+  var TPL_CAVEAT = {
+    '仏式': '「ご冥福」「成仏」「供養」は仏教の言葉です。仏式のご葬儀でお使いください。',
+    '神式': '神式では「ご冥福」「成仏」は使いません。「御霊（みたま）のご平安」と申し上げます。',
+    'キリスト教式': 'キリスト教式では「ご冥福」「成仏」は使いません。死は終わりではないと考えるため、「お悔やみ」より「お慰め」を用いることが多いとされます。',
+    '無宗教': '特定の宗教の言葉（ご冥福・御霊・召天など）は避けた言い方にしています。',
+    '不明': 'ご宗派がわからないときは、宗教の言葉を避けた言い方が無難とされます。この文例はその形にしています。'
+  };
+
+  // ---------- 保存 ----------
+  var data = load();
+
+  function blank() {
+    return { v: SCHEMA_VERSION, holder: '', rules: [], events: [], annual: [] };
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return blank();
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return blank();
+      if (!Array.isArray(o.rules)) o.rules = [];
+      if (!Array.isArray(o.events)) o.events = [];
+      if (!Array.isArray(o.annual)) o.annual = [];
+      if (typeof o.holder !== 'string') o.holder = '';
+      o.v = SCHEMA_VERSION;
+      return o;
+    } catch (e) { return blank(); }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); }
+    catch (e) { alert('保存できませんでした。ブラウザの設定で保存が止められている可能性があります。'); }
+  }
+  function uid() { return 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  // ---------- 日時 ----------
+  function parseDT(s) {
+    if (!s) return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(s);
+    if (!m) return null;
+    return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  }
+  function fmtDT(s) {
+    var d = parseDT(s);
+    if (!d) return '';
+    return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 '
+      + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  function fmtYM(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '年' + (d.getMonth() + 1) + '月';
+  }
+  function dueOf(ev, def, now) {
+    var baseStr = null;
+    if (def.base === 'now') baseStr = ev.createdAt;
+    else if (def.base === 'tsuya') baseStr = ev.tsuya || ev.kokubetsu;
+    else if (def.base === 'date') baseStr = ev.date;
+    if (!baseStr) return null;
+    var b = def.base === 'now' ? new Date(baseStr) : parseDT(baseStr);
+    if (!b || isNaN(b.getTime())) return null;
+    return new Date(b.getTime() + def.hours * 3600000);
+  }
+  function remainText(due, now) {
+    var ms = due.getTime() - now.getTime();
+    if (ms <= 0) return { cls: 'past', text: '期限の目安を過ぎています' };
+    var h = ms / 3600000;
+    if (h < 1) return { cls: 'soon', text: 'あと' + Math.max(1, Math.round(ms / 60000)) + '分ほど' };
+    if (h < 24) return { cls: 'soon', text: 'あと' + Math.floor(h) + '時間ほど' };
+    var d = Math.floor(h / 24);
+    return { cls: d <= 2 ? 'soon' : '', text: 'あと' + d + '日ほど' };
+  }
+
+  // ---------- タブ ----------
+  var PANES = ['now', 'log', 'annual', 'words', 'rules', 'data'];
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('.tab');
+    if (!b) return;
+    var t = b.getAttribute('data-tab');
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) {
+      x.classList.toggle('on', x === b);
+    });
+    PANES.forEach(function (p) { $('pane-' + p).classList.toggle('hidden', p !== t); });
+    if (t === 'log') renderLog();
+    if (t === 'annual') renderAnnual();
+    if (t === 'rules') renderRules();
+  });
+
+  // ---------- 入力の初期化 ----------
+  (function initSelects() {
+    KINDS.forEach(function (k) {
+      var o = document.createElement('option'); o.value = k; o.textContent = k; $('evKind').appendChild(o);
+    });
+    var mo = $('anMonth'), dy = $('anDay');
+    for (var m = 1; m <= 12; m++) { var a = document.createElement('option'); a.value = m; a.textContent = m + '月'; mo.appendChild(a); }
+    for (var d = 1; d <= 31; d++) { var b = document.createElement('option'); b.value = d; b.textContent = d + '日'; dy.appendChild(b); }
+    Object.keys(TEMPLATES).forEach(function (k) {
+      var o = document.createElement('option'); o.value = k; o.textContent = k; $('tplKind').appendChild(o);
+    });
+  })();
+
+  function relOptions() {
+    var list = data.rules.length ? data.rules.map(function (r) { return r.rel; }) : DEFAULT_RELS;
+    var sel = $('evRel');
+    var cur = sel.value;
+    sel.innerHTML = '';
+    list.concat(list.indexOf('その他') >= 0 ? [] : ['その他']).forEach(function (r) {
+      var o = document.createElement('option'); o.value = r; o.textContent = r; sel.appendChild(o);
+    });
+    if (cur) sel.value = cur;
+  }
+
+  function syncKindFields() {
+    var sad = $('evKind').value === SAD;
+    $('wrapReligion').classList.toggle('hidden', !sad);
+    $('wrapTsuya').classList.toggle('hidden', !sad);
+    $('wrapKokubetsu').classList.toggle('hidden', !sad);
+    $('wrapChief').classList.toggle('hidden', !sad);
+    $('wrapDate').classList.toggle('hidden', sad);
+  }
+  $('evKind').addEventListener('change', syncKindFields);
+
+  // ---------- 出来事の登録 ----------
+  $('btnAddEvent').addEventListener('click', function () {
+    var who = $('evWho').value.trim();
+    var org = $('evOrg').value.trim();
+    if (!who && !org) { alert('お名前か相手先の、どちらかは入れてください。'); return; }
+    var kind = $('evKind').value;
+    var ev = {
+      id: uid(), kind: kind, who: who, org: org, rel: $('evRel').value,
+      religion: kind === SAD ? $('evReligion').value : '',
+      tsuya: kind === SAD ? $('evTsuya').value : '',
+      kokubetsu: kind === SAD ? $('evKokubetsu').value : '',
+      date: kind === SAD ? '' : $('evDate').value,
+      place: $('evPlace').value.trim(),
+      chief: kind === SAD ? $('evChief').value.trim() : '',
+      amount: '', flower: null, telegram: null, holder: data.holder || '',
+      tasks: {}, memo: '', createdAt: new Date().toISOString(), closed: false
+    };
+    data.events.unshift(ev);
+    save();
+    ['evWho', 'evOrg', 'evPlace', 'evChief', 'evTsuya', 'evKokubetsu', 'evDate'].forEach(function (id) { $(id).value = ''; });
+    renderOpen();
+    var s = $('addStatus'); s.textContent = '登録しました'; s.classList.remove('hidden');
+    setTimeout(function () { s.classList.add('hidden'); }, 2500);
+  });
+
+  // ---------- 前回の記録 ----------
+  function norm(s) { return String(s || '').replace(/[\s　]/g, '').replace(/(株式会社|有限会社|合同会社|一般社団法人|公益社団法人)/g, ''); }
+  function findPrevious(ev) {
+    var key = norm(ev.org);
+    if (!key) return null;
+    var cands = data.events.filter(function (o) {
+      return o.id !== ev.id && norm(o.org) === key && (o.amount || o.flower !== null || o.telegram !== null);
+    });
+    if (!cands.length) return null;
+    cands.sort(function (a, b) { return new Date(b.createdAt) - new Date(a.createdAt); });
+    return cands[0];
+  }
+  function prevLine(p) {
+    var bits = [p.kind];
+    if (p.flower !== null) bits.push('供花：' + (p.flower ? '出した' : '出していない'));
+    if (p.telegram !== null) bits.push((p.kind === SAD ? '弔電' : '祝電') + '：' + (p.telegram ? '打った' : '打っていない'));
+    if (p.amount) bits.push('金額：' + p.amount);
+    if (p.holder) bits.push('名義：' + p.holder);
+    return bits.join(' ／ ');
+  }
+
+  // ---------- 規程の参照 ----------
+  function ruleFor(rel) {
+    for (var i = 0; i < data.rules.length; i++) if (data.rules[i].rel === rel) return data.rules[i];
+    return null;
+  }
+  function ruleLine(ev) {
+    var r = ruleFor(ev.rel);
+    if (!r) return '';
+    var bits = [];
+    if (ev.kind === SAD) {
+      if (r.sadAmount) bits.push('金額：' + r.sadAmount);
+      if (r.flower) bits.push('供花：出す');
+      if (r.telegram) bits.push('弔電：打つ');
+    } else if (ev.kind === '結婚' && r.wedAmount) bits.push('金額：' + r.wedAmount);
+    else if (ev.kind === '出産' && r.birthAmount) bits.push('金額：' + r.birthAmount);
+    else if (ev.kind === '就任・昇進' && r.promoAmount) bits.push('金額：' + r.promoAmount);
+    if (!bits.length) return '';
+    return '御社の規程（' + esc(ev.rel) + '）：' + esc(bits.join(' ／ '));
+  }
+
+  // ---------- 進行中の一覧 ----------
+  function renderOpen() {
+    var wrap = $('openList');
+    var open = data.events.filter(function (e) { return !e.closed; });
+    if (!open.length) {
+      wrap.innerHTML = '<div class="card"><div class="empty">いま進行中のものはありません。<br>何かあったら、上の欄に登録してください。</div></div>';
+      return;
+    }
+    var now = new Date();
+    wrap.innerHTML = open.map(function (ev) { return evCard(ev, now); }).join('');
+  }
+
+  function evCard(ev, now) {
+    var defs = TASK_DEFS[ev.kind] || TASK_DEFS['その他のお祝い'];
+    var prev = findPrevious(ev);
+    var h = [];
+    h.push('<div class="card ev" data-id="' + ev.id + '">');
+    h.push('<div class="ev-head"><span class="ev-who">' + esc(ev.who || ev.org) + '</span>'
+      + '<span class="ev-kind' + (ev.kind === SAD ? ' sad' : '') + '">' + esc(ev.kind) + '</span></div>');
+    var sub = [];
+    if (ev.who && ev.org) sub.push(esc(ev.org));
+    if (ev.rel) sub.push(esc(ev.rel));
+    if (ev.religion && ev.religion !== '不明') sub.push(esc(ev.religion));
+    if (sub.length) h.push('<div class="ev-sub">' + sub.join('　/　') + '</div>');
+    var when = [];
+    if (ev.tsuya) when.push('通夜　' + fmtDT(ev.tsuya));
+    if (ev.kokubetsu) when.push('告別式　' + fmtDT(ev.kokubetsu));
+    if (ev.date) when.push('当日　' + fmtDT(ev.date));
+    if (ev.place) when.push(esc(ev.place));
+    if (when.length) h.push('<div class="ev-meta">' + when.join('　/　') + '</div>');
+
+    if (prev) {
+      h.push('<div class="banner prev" style="margin-top:0.9rem">'
+        + '<span class="ttl">この相手では、前回（' + esc(fmtYM(prev.createdAt)) + '）こうされています。</span>'
+        + esc(prevLine(prev))
+        + '<div style="margin-top:0.5rem"><button class="btn-sub js-samePrev" data-prev="' + prev.id + '" type="button">今回も同じにする</button></div>'
+        + '</div>');
+    }
+    var rl = ruleLine(ev);
+    if (rl) h.push('<div class="banner rule">' + rl + '</div>');
+
+    // 期限の早い順に並べる。期限のないものは最後。
+    var items = defs.map(function (def) { return { def: def, due: dueOf(ev, def, now) }; });
+    items.sort(function (a, b) {
+      if (a.due && b.due) return a.due - b.due;
+      if (a.due) return -1;
+      if (b.due) return 1;
+      return 0;
+    });
+
+    h.push('<ul class="tasks">');
+    items.forEach(function (item) {
+      var def = item.def;
+      var st = ev.tasks[def.k] || {};
+      var due = item.due;
+      var dueHtml;
+      if (!due) dueHtml = '<div class="task-due none">日時が未入力のため、期限は出せません</div>';
+      else {
+        var r = remainText(due, now);
+        dueHtml = '<div class="task-due ' + r.cls + '">目安：' + fmtDT(isoLocal(due)) + '（' + r.text + '）</div>';
+      }
+      h.push('<li class="task' + (st.done ? ' done' : '') + '">'
+        + '<input type="checkbox" class="js-task" data-k="' + def.k + '"' + (st.done ? ' checked' : '') + '>'
+        + '<div class="task-body"><div class="task-label">' + esc(def.label) + '</div>'
+        + (def.hint ? '<div class="task-hint">' + esc(def.hint) + '</div>' : '')
+        + dueHtml + '</div></li>');
+    });
+    h.push('</ul>');
+
+    h.push('<div class="row" style="margin-top:0.9rem">');
+    h.push('<div class="field narrow"><label>金額</label><input type="text" class="js-amount" value="' + esc(ev.amount) + '" placeholder="例）30,000"></div>');
+    h.push('<div class="field"><label>名義</label><input type="text" class="js-holder" value="' + esc(ev.holder) + '" placeholder="例）合同会社○○ 代表 ○○○○"></div>');
+    h.push('<div class="field narrow"><label>' + (ev.kind === SAD ? '供花' : '贈答') + '</label><select class="js-flower">'
+      + opt('', '―', ev.flower) + opt('1', '出した', ev.flower) + opt('0', '出していない', ev.flower) + '</select></div>');
+    h.push('<div class="field narrow"><label>' + (ev.kind === SAD ? '弔電' : '祝電') + '</label><select class="js-telegram">'
+      + opt('', '―', ev.telegram) + opt('1', '打った', ev.telegram) + opt('0', '打っていない', ev.telegram) + '</select></div>');
+    h.push('</div>');
+    h.push('<div class="field wide"><label>メモ</label><input type="text" class="js-memo" value="' + esc(ev.memo) + '" placeholder="気づいたこと、次回に残したいこと"></div>');
+    h.push('<div class="actions" style="margin-top:0.9rem">'
+      + '<button class="btn-main js-close" type="button">対応おわり（記録に移す）</button>'
+      + '<button class="btn-danger js-del" type="button">削除</button></div>');
+    h.push('</div>');
+    return h.join('');
+  }
+  function opt(v, label, cur) {
+    var c = cur === null || cur === undefined ? '' : (cur ? '1' : '0');
+    return '<option value="' + v + '"' + (c === v ? ' selected' : '') + '>' + label + '</option>';
+  }
+  function isoLocal(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+      + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  function evById(id) {
+    for (var i = 0; i < data.events.length; i++) if (data.events[i].id === id) return data.events[i];
+    return null;
+  }
+
+  $('openList').addEventListener('change', function (e) {
+    var card = e.target.closest('.ev'); if (!card) return;
+    var ev = evById(card.getAttribute('data-id')); if (!ev) return;
+    var t = e.target;
+    if (t.classList.contains('js-task')) {
+      var k = t.getAttribute('data-k');
+      ev.tasks[k] = { done: t.checked, at: t.checked ? new Date().toISOString() : null };
+      t.closest('.task').classList.toggle('done', t.checked);
+      save(); return;
+    }
+    if (t.classList.contains('js-flower')) { ev.flower = t.value === '' ? null : t.value === '1'; save(); return; }
+    if (t.classList.contains('js-telegram')) { ev.telegram = t.value === '' ? null : t.value === '1'; save(); return; }
+  });
+  $('openList').addEventListener('input', function (e) {
+    var card = e.target.closest('.ev'); if (!card) return;
+    var ev = evById(card.getAttribute('data-id')); if (!ev) return;
+    var t = e.target;
+    if (t.classList.contains('js-amount')) { ev.amount = t.value; save(); }
+    else if (t.classList.contains('js-holder')) { ev.holder = t.value; save(); }
+    else if (t.classList.contains('js-memo')) { ev.memo = t.value; save(); }
+  });
+  $('openList').addEventListener('click', function (e) {
+    var card = e.target.closest('.ev'); if (!card) return;
+    var ev = evById(card.getAttribute('data-id')); if (!ev) return;
+    if (e.target.classList.contains('js-samePrev')) {
+      var p = evById(e.target.getAttribute('data-prev'));
+      if (!p) return;
+      ev.amount = p.amount; ev.flower = p.flower; ev.telegram = p.telegram; ev.holder = p.holder;
+      save(); renderOpen(); return;
+    }
+    if (e.target.classList.contains('js-close')) {
+      ev.closed = true; ev.closedAt = new Date().toISOString();
+      save(); renderOpen(); return;
+    }
+    if (e.target.classList.contains('js-del')) {
+      if (!confirm('この記録を削除します。\n\n' + (ev.who || ev.org) + '（' + ev.kind + '）\n\n元に戻せません。よろしいですか。')) return;
+      if (!confirm('もう一度おたずねします。本当に削除してよろしいですか。')) return;
+      data.events = data.events.filter(function (o) { return o.id !== ev.id; });
+      save(); renderOpen(); return;
+    }
+  });
+
+  // ---------- 記録 ----------
+  function renderLog() {
+    var done = data.events.filter(function (e) { return e.closed; });
+    var wrap = $('logList');
+    if (!done.length) {
+      wrap.innerHTML = '<div class="empty">まだ記録はありません。<br>「いま起きたこと」で対応を終えると、ここに残ります。</div>';
+      return;
+    }
+    done.sort(function (a, b) { return new Date(b.closedAt || b.createdAt) - new Date(a.closedAt || a.createdAt); });
+    wrap.innerHTML = done.map(function (ev) {
+      var bits = [];
+      if (ev.org) bits.push(esc(ev.org));
+      if (ev.rel) bits.push(esc(ev.rel));
+      var line = prevLine(ev);
+      return '<div class="ev is-done" data-id="' + ev.id + '">'
+        + '<div class="ev-head"><span class="ev-who">' + esc(ev.who || ev.org) + '</span>'
+        + '<span class="ev-kind' + (ev.kind === SAD ? ' sad' : '') + '">' + esc(ev.kind) + '</span>'
+        + '<span class="ev-meta">' + esc(fmtYM(ev.closedAt || ev.createdAt)) + '</span></div>'
+        + (bits.length ? '<div class="ev-sub">' + bits.join('　/　') + '</div>' : '')
+        + (line ? '<div class="ev-meta">' + esc(line) + '</div>' : '')
+        + (ev.memo ? '<div class="ev-meta">メモ：' + esc(ev.memo) + '</div>' : '')
+        + '<div class="actions" style="margin-top:0.6rem"><button class="btn-sub js-reopen" type="button">進行中に戻す</button></div>'
+        + '</div>';
+    }).join('');
+  }
+  $('logList').addEventListener('click', function (e) {
+    if (!e.target.classList.contains('js-reopen')) return;
+    var card = e.target.closest('.ev'); if (!card) return;
+    var ev = evById(card.getAttribute('data-id')); if (!ev) return;
+    ev.closed = false; save(); renderLog(); renderOpen();
+  });
+
+  // ---------- 年間の慶事 ----------
+  $('btnAddAnnual').addEventListener('click', function () {
+    var org = $('anOrg').value.trim();
+    if (!org) { alert('相手先を入れてください。'); return; }
+    data.annual.push({
+      id: uid(), org: org, kind: $('anKind').value,
+      month: parseInt($('anMonth').value, 10), day: parseInt($('anDay').value, 10),
+      since: ($('anSince').value.match(/\d{4}/) || [''])[0]
+    });
+    save(); $('anOrg').value = ''; $('anSince').value = '';
+    renderAnnual();
+  });
+
+  function annualOccurrence(a, now) {
+    var y = now.getFullYear();
+    var d = new Date(y, a.month - 1, a.day);
+    if (d.getTime() < new Date(y, now.getMonth(), now.getDate()).getTime()) d = new Date(y + 1, a.month - 1, a.day);
+    return d;
+  }
+  function milestoneOf(a, d) {
+    if (!a.since) return null;
+    var n = d.getFullYear() - parseInt(a.since, 10);
+    if (!(n > 0)) return null;
+    return { n: n, isMilestone: n % 5 === 0 };
+  }
+  function renderAnnual() {
+    var now = new Date();
+    var limit = new Date(now.getTime() + 92 * 86400000);
+    var rows = data.annual.map(function (a) {
+      var d = annualOccurrence(a, now);
+      return { a: a, d: d, ms: milestoneOf(a, d) };
+    }).sort(function (x, y) { return x.d - y.d; });
+
+    var soon = rows.filter(function (r) {
+      if (r.d > limit) return false;
+      if (r.a.kind === '創立記念日' || r.a.kind === '開業記念日') {
+        return !r.ms || r.ms.isMilestone;
+      }
+      return true;
+    });
+    $('annualSoon').innerHTML = soon.length
+      ? soon.map(function (r) { return annRow(r, true); }).join('')
+      : '<div class="empty">これから3か月に、お知らせするものはありません。</div>';
+
+    $('annualAll').innerHTML = rows.length
+      ? rows.map(function (r) { return annRow(r, false); }).join('')
+      : '<div class="empty">まだ登録がありません。</div>';
+  }
+  function annRow(r, soon) {
+    var label = r.a.org + '　' + r.a.kind;
+    var note = '';
+    if (r.ms) {
+      note = r.ms.n + '周年';
+      if (!r.ms.isMilestone) note += '（節目ではないため、通常はお知らせしません）';
+    }
+    return '<div class="ann' + (soon ? ' soon' : '') + '" data-id="' + r.a.id + '">'
+      + '<span class="ann-date">' + (r.d.getMonth() + 1) + '月' + r.d.getDate() + '日</span>'
+      + '<span class="ann-label">' + esc(label) + '</span>'
+      + (note ? '<span class="ann-note">' + esc(note) + '</span>' : '')
+      + (soon ? '' : '<button class="btn-danger js-annDel" type="button" style="margin-left:auto">削除</button>')
+      + '</div>';
+  }
+  $('annualAll').addEventListener('click', function (e) {
+    if (!e.target.classList.contains('js-annDel')) return;
+    var row = e.target.closest('.ann'); if (!row) return;
+    var id = row.getAttribute('data-id');
+    var a = null;
+    data.annual.forEach(function (x) { if (x.id === id) a = x; });
+    if (!a) return;
+    if (!confirm('削除します。\n\n' + a.org + '　' + a.kind + '\n\nよろしいですか。')) return;
+    data.annual = data.annual.filter(function (x) { return x.id !== id; });
+    save(); renderAnnual();
+  });
+
+  // ---------- 文例 ----------
+  function renderTpl() {
+    var kind = $('tplKind').value;
+    var rel = $('tplReligion').value;
+    var set = TEMPLATES[kind] || {};
+    var body = set[rel] || set['*'] || Object.keys(set).map(function (k) { return set[k]; })[0] || '';
+    if (data.holder) body = body.replace(/【名義】/g, data.holder);
+    $('tplOut').value = body;
+    $('tplCaveat').textContent = (kind === '弔電') ? (TPL_CAVEAT[rel] || '') : '【　】のところを置き換えてお使いください。';
+    $('tplCaveat').classList.toggle('hidden', !$('tplCaveat').textContent);
+  }
+  $('tplKind').addEventListener('change', renderTpl);
+  $('tplReligion').addEventListener('change', renderTpl);
+  $('btnCopyTpl').addEventListener('click', function () {
+    var ta = $('tplOut');
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (!ok && navigator.clipboard) { navigator.clipboard.writeText(ta.value); ok = true; }
+    if (ok) {
+      var s = $('tplStatus'); s.classList.remove('hidden');
+      setTimeout(function () { s.classList.add('hidden'); }, 2000);
+    }
+  });
+  $('btnToChecker').addEventListener('click', function () {
+    $('chkIn').value = $('tplOut').value;
+    $('chkScene').value = $('tplKind').value === 'ご結婚のお祝い状' ? '結婚'
+      : ($('tplKind').value === '弔電' || $('tplKind').value === 'お悔やみのメール') ? '弔事' : 'その他の慶事';
+    $('chkReligion').value = $('tplReligion').value;
+    runCheck();
+    if ($('chkIn').scrollIntoView) $('chkIn').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  // ---------- 忌み言葉の点検 ----------
+  function findWords(text, words) {
+    var hit = [];
+    words.forEach(function (w) { if (w && text.indexOf(w) >= 0 && hit.indexOf(w) < 0) hit.push(w); });
+    return hit;
+  }
+  function runCheck() {
+    var text = $('chkIn').value;
+    var scene = $('chkScene').value;
+    var rel = $('chkReligion').value;
+    var out = $('chkResult');
+    if (!text.trim()) { out.innerHTML = '<div class="empty">点検したい文面を貼ってください。</div>'; return; }
+
+    var groups = [];
+    // 重ね言葉を避けるのは弔事とご結婚。ご就任・周年では「ますますご清栄」のように
+    // むしろ定型なので、ここでは見ない。
+    if (scene === '弔事' || scene === '結婚') {
+      var rep = findWords(text, REPEAT_WORDS);
+      if (rep.length) groups.push({
+        w: rep,
+        msg: scene === '弔事'
+          ? '重ね言葉です。不幸が「繰り返す」ことを連想させるため、弔事では避けるとされます。'
+          : '重ね言葉です。「繰り返す＝再婚」を連想させるため、ご結婚のお祝いでは避けるとされます。'
+      });
+    }
+
+    if (scene === '弔事') {
+      var dir = findWords(text, SAD_DIRECT);
+      if (dir.length) groups.push({ w: dir, msg: '直接的な表現です。「ご逝去」「お亡くなりになる」などに言い換えるのが一般的です。' });
+      var unl = findWords(text, SAD_UNLUCKY);
+      if (unl.length) groups.push({ w: unl, msg: '故人やご遺族の心情にさわるとされる言葉です。' });
+      if (rel === '神式' || rel === 'キリスト教式' || rel === '無宗教') {
+        var bud = findWords(text, BUDDHIST);
+        if (bud.length) groups.push({ w: bud, msg: '仏教の言葉です。' + rel + 'では使いません。' + (rel === '神式' ? '「御霊のご平安」などに言い換えます。' : rel === 'キリスト教式' ? '「安らかなお眠り」「神様のお慰め」などに言い換えます。' : '宗教色のない言い方に言い換えます。') });
+      }
+      if (rel !== 'キリスト教式') {
+        var chr = findWords(text, CHRISTIAN_ONLY);
+        if (chr.length) groups.push({ w: chr, msg: 'キリスト教の考え方に近い言葉です。ご宗派によっては不自然に受け取られることがあります。' });
+      }
+    } else if (scene === '結婚') {
+      var wed = findWords(text, WED_NG);
+      if (wed.length) groups.push({ w: wed, msg: '「別れ」を連想させるため、ご結婚のお祝いでは避けるとされます。' });
+    } else if (scene === '出産') {
+      var bir = findWords(text, BIRTH_NG);
+      if (bir.length) groups.push({ w: bir, msg: 'ご出産のお祝いでは避けるとされる言葉です。' });
+    }
+
+    if (!groups.length) {
+      out.innerHTML = '<div class="chk-ok">避けたほうがよいとされる言葉は見つかりませんでした。'
+        + '<br><span style="font-size:0.95em">ただし、このツールが見ているのは決まった言葉だけです。言い回しや敬語の適否までは見ていません。最後はご自身の目でご確認ください。</span></div>';
+      return;
+    }
+    out.innerHTML = groups.map(function (g) {
+      return '<div class="chk-hit"><span class="w">' + esc(g.w.join('・')) + '</span><br>' + esc(g.msg) + '</div>';
+    }).join('') + '<div class="note">見つけた言葉をお知らせするだけで、直しはしていません。文脈によっては問題ない場合もあります。</div>';
+  }
+  $('btnCheck').addEventListener('click', runCheck);
+
+  // ---------- 規程 ----------
+  function renderRules() {
+    $('defHolder').value = data.holder || '';
+    var b = $('rulesBody');
+    if (!data.rules.length) {
+      b.innerHTML = '<tr><td colspan="8"><div class="empty">まだ登録がありません。<br>上の「よくある関係の一覧を読み込む」から始めるのが早いです。</div></td></tr>';
+      return;
+    }
+    b.innerHTML = data.rules.map(function (r) {
+      return '<tr data-id="' + r.id + '">'
+        + '<td class="rel"><input type="text" class="js-rel" value="' + esc(r.rel) + '"></td>'
+        + '<td><input type="text" class="js-sadAmount" value="' + esc(r.sadAmount || '') + '" placeholder="空でOK"></td>'
+        + '<td class="ck"><input type="checkbox" class="js-flowerR"' + (r.flower ? ' checked' : '') + '></td>'
+        + '<td class="ck"><input type="checkbox" class="js-telegramR"' + (r.telegram ? ' checked' : '') + '></td>'
+        + '<td><input type="text" class="js-wedAmount" value="' + esc(r.wedAmount || '') + '" placeholder="空でOK"></td>'
+        + '<td><input type="text" class="js-birthAmount" value="' + esc(r.birthAmount || '') + '" placeholder="空でOK"></td>'
+        + '<td><input type="text" class="js-promoAmount" value="' + esc(r.promoAmount || '') + '" placeholder="空でOK"></td>'
+        + '<td class="ck"><button class="btn-danger js-ruleDel" type="button">削除</button></td>'
+        + '</tr>';
+    }).join('');
+  }
+  function ruleById(id) {
+    for (var i = 0; i < data.rules.length; i++) if (data.rules[i].id === id) return data.rules[i];
+    return null;
+  }
+  $('btnLoadTemplate').addEventListener('click', function () {
+    if (data.rules.length && !confirm('いまの表に、よくある関係を足します。すでにある行はそのままです。よろしいですか。')) return;
+    var have = data.rules.map(function (r) { return r.rel; });
+    DEFAULT_RELS.forEach(function (rel) {
+      if (have.indexOf(rel) >= 0) return;
+      data.rules.push({ id: uid(), rel: rel, sadAmount: '', flower: false, telegram: false, wedAmount: '', birthAmount: '', promoAmount: '' });
+    });
+    save(); renderRules(); relOptions();
+  });
+  $('btnAddRule').addEventListener('click', function () {
+    data.rules.push({ id: uid(), rel: '', sadAmount: '', flower: false, telegram: false, wedAmount: '', birthAmount: '', promoAmount: '' });
+    save(); renderRules(); relOptions();
+  });
+  $('defHolder').addEventListener('input', function () { data.holder = $('defHolder').value; save(); });
+  $('rulesBody').addEventListener('input', function (e) {
+    var tr = e.target.closest('tr'); if (!tr) return;
+    var r = ruleById(tr.getAttribute('data-id')); if (!r) return;
+    var map = { 'js-rel': 'rel', 'js-sadAmount': 'sadAmount', 'js-wedAmount': 'wedAmount', 'js-birthAmount': 'birthAmount', 'js-promoAmount': 'promoAmount' };
+    for (var cls in map) if (e.target.classList.contains(cls)) { r[map[cls]] = e.target.value; save(); if (cls === 'js-rel') relOptions(); return; }
+  });
+  $('rulesBody').addEventListener('change', function (e) {
+    var tr = e.target.closest('tr'); if (!tr) return;
+    var r = ruleById(tr.getAttribute('data-id')); if (!r) return;
+    if (e.target.classList.contains('js-flowerR')) { r.flower = e.target.checked; save(); }
+    else if (e.target.classList.contains('js-telegramR')) { r.telegram = e.target.checked; save(); }
+  });
+  $('rulesBody').addEventListener('click', function (e) {
+    if (!e.target.classList.contains('js-ruleDel')) return;
+    var tr = e.target.closest('tr'); if (!tr) return;
+    var r = ruleById(tr.getAttribute('data-id')); if (!r) return;
+    if (!confirm('この行を削除します。\n\n' + (r.rel || '（名称なし）') + '\n\nよろしいですか。')) return;
+    data.rules = data.rules.filter(function (x) { return x.id !== r.id; });
+    save(); renderRules(); relOptions();
+  });
+
+  // ---------- データ ----------
+  $('btnExport').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    var n = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = 'keicho-backup-' + n.getFullYear() + String(n.getMonth() + 1).padStart(2, '0') + String(n.getDate()).padStart(2, '0') + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  $('btnImport').addEventListener('click', function () { $('fileImport').click(); });
+  $('fileImport').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var o = JSON.parse(String(r.result));
+        if (!o || typeof o !== 'object' || !Array.isArray(o.events)) throw new Error('形式が違います');
+        if (!confirm('読み込むと、いまのデータは置き換わります。\n\n記録 ' + o.events.length + '件／規程 ' + ((o.rules || []).length) + '行\n\nよろしいですか。')) return;
+        data = { v: SCHEMA_VERSION, holder: o.holder || '', rules: o.rules || [], events: o.events || [], annual: o.annual || [] };
+        save(); relOptions(); renderOpen(); renderLog(); renderAnnual(); renderRules();
+        alert('読み込みました。');
+      } catch (err) { alert('このファイルは読み込めませんでした。このツールで書き出したバックアップをお選びください。'); }
+    };
+    r.readAsText(f);
+    e.target.value = '';
+  });
+  $('btnWipe').addEventListener('click', function () {
+    if (!confirm('記録・規程・年間の慶事を、すべて消します。\n\n元に戻せません。よろしいですか。')) return;
+    if (!confirm('もう一度おたずねします。\n\nバックアップは取られましたか。本当に消してよろしいですか。')) return;
+    data = blank(); save();
+    relOptions(); renderOpen(); renderLog(); renderAnnual(); renderRules();
+    alert('すべて消しました。');
+  });
+
+  // ---------- 起動 ----------
+  relOptions();
+  syncKindFields();
+  renderTpl();
+  renderOpen();
+
+  // テスト用
+  window.__keicho = {
+    get data() { return data; },
+    save: save, load: load, renderOpen: renderOpen, renderAnnual: renderAnnual,
+    renderRules: renderRules, renderLog: renderLog, runCheck: runCheck,
+    dueOf: dueOf, remainText: remainText, findPrevious: findPrevious,
+    milestoneOf: milestoneOf, annualOccurrence: annualOccurrence,
+    TASK_DEFS: TASK_DEFS, TEMPLATES: TEMPLATES, KEY: KEY
+  };
+})();
+</script>
+</body>
+</html>
